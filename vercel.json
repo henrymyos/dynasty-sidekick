@@ -1,4 +1,5 @@
 {
+  "buildCommand": "node scripts/minify-inline.mjs index.html",
   "headers": [
     {
       "source": "/(.*)",

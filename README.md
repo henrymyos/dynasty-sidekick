@@ -8,7 +8,7 @@ Dynasty fantasy football companion for a Sleeper league: rookie draft board, liv
 npx vercel dev        # serves index.html and the api/ functions
 ```
 
-Opening `index.html` directly works for the page shell, but the data comes from `/api/*`, so use `vercel dev` (or the deployed site).
+Vercel minifies the inline script at deploy time (`buildCommand` in vercel.json runs `scripts/minify-inline.mjs` on its copy of `index.html`); the repo keeps the readable source. Opening `index.html` directly works for the page shell, but the data comes from `/api/*`, so use `vercel dev` (or the deployed site).
 
 Any Sleeper league loads with `?league=<league_id>`. Leagues other than the default skip the Google Sheets data (draft grades, all-time records).
 

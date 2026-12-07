@@ -66,12 +66,20 @@ async function takeSnapshot(base) {
   return { date: isoDate(), ktc, flock, picks };
 }
 
-async function ensureFresh(hostHeader) {
+export async function ensureFresh(hostHeader) {
   let index = (await getJson(INDEX_KEY)) || [];
   const latest = index[index.length - 1];
   if (latest && daysBetween(latest, isoDate()) < STALE_DAYS) return index;
-  const snap = await takeSnapshot(snapshotBase(process.env, hostHeader));
-  if (Object.keys(snap.ktc).length < 100) throw new Error("snapshot looks empty");
+  let snap;
+  try {
+    snap = await takeSnapshot(snapshotBase(process.env, hostHeader));
+    if (Object.keys(snap.ktc).length < 100) throw new Error("snapshot looks empty");
+  } catch (e) {
+    // Live feed down (e.g. KTC changed its page): keep serving the stored
+    // series; its newest date tells the client how old the values are.
+    if (index.length) return index;
+    throw e;
+  }
   await setJson(SNAP_KEY(snap.date), snap);
   index = index.filter(d => d !== snap.date).concat([snap.date]).sort();
   while (index.length > MAX_SNAPS) {

@@ -5921,10 +5921,15 @@ function snapshot2021Picks(history) {
 
 // A pick whose season is beyond the snapshot's horizon (too far out to be
 // listed yet) is valued like the nearest earlier season the snapshot does
-// cover — i.e. use the year before to predict it.
+// cover — i.e. use the year before to predict it. A pick whose draft already
+// happened (KTC drops that year's picks) takes the nearest later season's value.
 function pickValueWithFallback(picksMap, season, round) {
   const base = parseInt(season, 10);
   for (let s = base; s >= base - 6; s--) {
+    const v = avgPickValueFromMap(picksMap, s, round);
+    if (v) return v;
+  }
+  for (let s = base + 1; s <= base + 3; s++) {
     const v = avgPickValueFromMap(picksMap, s, round);
     if (v) return v;
   }

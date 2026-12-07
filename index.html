@@ -1287,6 +1287,7 @@
   }
   .trade-player { font-weight: 500; }
   .trade-where { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .trade-total { border-top: 1px solid var(--border); margin-top: 4px; font-weight: 600; }
   .trade-resolved { color: var(--muted); font-size: 13px; }
   .auto-grade-chip {
     display: inline-block;
@@ -5718,6 +5719,8 @@ async function loadTradeHistory() {
 }
 function ensureTradeHistoryLoaded() {
   if (!state.tradeHistory && !state.tradeHistoryLoading && !state.tradeHistoryError) loadTradeHistory();
+  // Recent trades fall back to the stored weekly KTC values when live KTC is empty.
+  if (ktcLiveEmpty()) ensureValuesHistLoaded();
 }
 
 async function loadFlockLive() {
@@ -6001,27 +6004,56 @@ function projectedPickTier(originalRosterId) {
   return "early";
 }
 
+// Prices for trades newer than the last archived snapshot: live KTC values,
+// or, when the live feed is empty (KTC changed its page), the newest weekly
+// KTC snapshot stored by /api/values-history. Null when neither is loaded.
+function ktcPricesFrom(live, hist) {
+  if (live && live.players && Object.keys(live.players).length) {
+    const players = {};
+    Object.entries(live.players).forEach(([n, e]) => { if (e && e.value) players[n] = e.value; });
+    return { players, picks: live.picks || {}, label: "current" };
+  }
+  const i = hist && hist.dates ? hist.dates.length - 1 : -1;
+  if (i < 0) return null;
+  const players = {}, picks = {};
+  Object.entries(hist.players || {}).forEach(([n, s]) => { if (s.v && s.v[i]) players[n] = s.v[i]; });
+  Object.entries(hist.picks || {}).forEach(([k, s]) => { if (s[i]) picks[k] = s[i]; });
+  if (!Object.keys(players).length) return null;
+  return { players, picks, label: "as of " + hist.dates[i] };
+}
+function currentKtcPrices() {
+  const f = currentKtcPrices;
+  if (f._live !== state.ktcDynasty || f._hist !== state.valuesHist) {
+    f._live = state.ktcDynasty; f._hist = state.valuesHist;
+    f._out = ktcPricesFrom(f._live, f._hist);
+  }
+  return f._out;
+}
+function ktcLiveEmpty() {
+  return !!state.ktcDynastyError || !!(state.ktcDynasty && !Object.keys(state.ktcDynasty.players || {}).length);
+}
+
 // Value swing of a trade from myRosterId's perspective, as KTC's calculator
 // would judge it. Trades newer than the last historical snapshot are priced
-// with LIVE KTC values (snapshots end before recent trades and go stale),
+// with current KTC values (see ktcPricesFrom; snapshots end before recent trades),
 // with future picks priced at their projected tier instead of the tier
 // average. The swing is the consolidation-adjusted favor amount.
 function evaluateTrade(trade, myRosterId, history, sleeperPlayers) {
   if (!sleeperPlayers) return null;
   const snaps = (history && history.snapshots) || [];
   const lastSnapMs = snaps.length ? snaps[snaps.length - 1].timestamp_ms : 0;
-  const live = trade.created > lastSnapMs && state.ktcDynasty && state.ktcDynasty.players;
+  const cur = trade.created > lastSnapMs ? currentKtcPrices() : null;
   let priceName, pricePick, label, priceSet;
-  if (live) {
-    const dyn = state.ktcDynasty.players;
-    const picksMap = state.ktcDynasty.picks || {};
-    priceName = n => { const e = dyn[ktcNormalizeName(n)]; return e ? (e.value || 0) : 0; };
+  if (cur) {
+    const dyn = cur.players;
+    const picksMap = cur.picks;
+    priceName = n => dyn[ktcNormalizeName(n)] || 0;
     pricePick = dp => {
       const tier = projectedPickTier(dp.roster_id);
       return picksMap[`${dp.season}|${tier}|${dp.round}`]
         || pickValueWithFallback(picksMap, dp.season, dp.round) || 0;
     };
-    label = "current";
+    label = cur.label;
     priceSet = dyn;
   } else {
     const snap = snapshotForTradeTime(history, trade.created);
@@ -6663,6 +6695,10 @@ function renderTrades() {
   main.appendChild(card);
   main.appendChild(el("div", { class: "pct", style: "margin-top:8px" },
     "Contender / Middler / Reloader reflects how that team finished the season of the trade (their current window for the latest season)."));
+  const cur = ktcLiveEmpty() ? currentKtcPrices() : null;
+  if (ktcLiveEmpty()) main.appendChild(el("div", { class: "pct", style: "margin-top:4px" },
+    "Live KTC values are unavailable right now, so recent trades use " +
+    (cur ? "the last stored weekly KTC values (" + cur.label + ")." : "the last archived KTC snapshot.")));
 }
 
 function renderAnalysisText(text) {
@@ -6751,7 +6787,7 @@ function buildFeedbackBlock(item, players, seasons, typeAt) {
     });
   });
   const withValue = (node, v) => {
-    node.appendChild(el("span", { class: "trade-where" }, v ? "KTC " + Math.round(v).toLocaleString() : "—"));
+    node.appendChild(el("span", { class: "trade-where" }, v ? "KTC " + Math.round(v).toLocaleString() : "n/a"));
     return node;
   };
 
@@ -6789,18 +6825,21 @@ function buildFeedbackBlock(item, players, seasons, typeAt) {
     const tp = typeAt(nm, season);
     const t = tp ? " (" + tp + ")" : "";
     const col = el("div", { class: "trade-col" }, el("div", { class: "trade-col-label" }, nm + t + " got"));
-    let any = false;
+    let any = false, total = 0, missing = 0;
+    const add = (node, v) => { col.appendChild(withValue(node, v)); any = true; if (v) total += v; else missing++; };
     Object.entries(trade.adds || {}).forEach(([pid, r]) => {
-      if (r === rid) { col.appendChild(withValue(renderTradePlayerLine(pid, players), valByPlayer[pid])); any = true; }
+      if (r === rid) add(renderTradePlayerLine(pid, players), valByPlayer[pid]);
     });
     (trade.draft_picks || []).forEach(dp => {
-      if (dp.owner_id === rid) {
-        col.appendChild(withValue(renderTradePickLine(dp, seasons, players, trade.created),
-          valByPick[dp.season + "|" + dp.round + "|" + dp.roster_id]));
-        any = true;
-      }
+      if (dp.owner_id === rid) add(renderTradePickLine(dp, seasons, players, trade.created),
+        valByPick[dp.season + "|" + dp.round + "|" + dp.roster_id]);
     });
     if (!any) col.appendChild(el("div", { class: "trade-empty" }, "—"));
+    // Side total = sum of the valued assets; unvalued ones are counted, not zeroed in.
+    else col.appendChild(el("div", { class: "trade-line trade-total" },
+      el("span", {}, "Total"),
+      el("span", { class: "trade-where", title: evByRid[rid] ? "KTC " + evByRid[rid].snapshot : "" },
+        (total ? "KTC " + Math.round(total).toLocaleString() : "n/a") + (total && missing ? " + " + missing + " n/a" : ""))));
     cols.appendChild(col);
   });
   block.appendChild(cols);

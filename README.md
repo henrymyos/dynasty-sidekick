@@ -12,10 +12,12 @@ Vercel minifies the inline script at deploy time (`npm run build` = `scripts/bui
 
 Any Sleeper league loads with `?league=<league_id>`. Leagues other than the default skip the Google Sheets data (draft grades, all-time records).
 
+Manager names: the default league shows each owner's real name from `OWNER_NAME_BY_ID` in `index.html`, keyed by Sleeper `user_id`, so team or account renames need no change. For a new owner, add `"<user_id>": "Name"` there; owners not in it fall back to `OWNER_NAME_MERGES` (old team names), then the raw Sleeper name.
+
 ## Tests
 
 ```sh
-npm test              # node --test (Max PF lineup math)
+npm test              # node --test (Max PF lineup math, owner-name lookup, minify, snapshot base)
 ```
 
 ## API functions

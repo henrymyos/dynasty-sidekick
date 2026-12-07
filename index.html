@@ -6097,9 +6097,29 @@ function rookieDraftFor(season) {
   return completed.slice().sort((a, b) => (a.created || 0) - (b.created || 0))[0];
 }
 
+// Real names by Sleeper user_id (stable across renames). When someone renames
+// their team or account, nothing to do; for a new owner, add "<user_id>": "Name"
+// (user_id from api.sleeper.app/v1/league/<league>/users). Unmapped owners fall
+// back to OWNER_NAME_MERGES below, then to the raw Sleeper name.
+const OWNER_NAME_BY_ID = {
+  "338472345645641728": "Henry",
+  "315270787781124096": "Ethan",
+  "448911379567472640": "Dave",
+  "449690204052123648": "Jacques",
+  "300354033099497472": "Isaac",
+  "441097256750280704": "Jake",
+  "449739408694833152": "Seth",
+  "522215629870362624": "Joseph",
+  "560170368714358784": "Paige",
+  "439619168275263488": "Charlie",
+  "449765829966295040": "John",
+  "462331384107626496": "Simon",
+};
+
 // Map every Sleeper team display name (across all seasons) to the matching
 // person's name from the sheet, so owners line up with the existing
-// Leaderboard / By Person data.
+// Leaderboard / By Person data (name-keyed data like the sheets, and owners
+// missing from OWNER_NAME_BY_ID).
 const OWNER_NAME_MERGES = {
   // Henry
   "HenryMyos": "Henry",
@@ -6119,6 +6139,7 @@ const OWNER_NAME_MERGES = {
   "Rudolph the red zone reindeer": "Seth",
   // Jake
   "jyouakim": "Jake",
+  "Katseye Dad": "Jake",
   "Huntrix Dad": "Jake",
   "Swiftie Dad": "Jake",
   "Til Has Teezee": "Jake",
@@ -6200,6 +6221,7 @@ function rosterToOwner(season, rosterId) {
 }
 function userDisplay(user) {
   if (!user) return "—";
+  if (IS_DEFAULT_LEAGUE && OWNER_NAME_BY_ID[user.user_id]) return OWNER_NAME_BY_ID[user.user_id];
   return user.team_name || user.display_name || user.user_id;
 }
 function fmtDate(ms) {
@@ -8022,7 +8044,7 @@ function renderDraftWorkspace() {
   }
   const userOpts = sortedUsers.map(u => ({
     value: u.user_id,
-    label: canonicalOwnerName(u.team_name || u.display_name),
+    label: canonicalOwnerName(userDisplay(u)),
   }));
   controls.appendChild(customSelect(userOpts, state.draft.myUserId, v => {
     state.draft.myUserId = v;
@@ -8035,7 +8057,7 @@ function renderDraftWorkspace() {
   const me = d.users.find(u => u.user_id === state.draft.myUserId);
   const myRoster = d.rosters.find(r => r.owner_id === state.draft.myUserId);
   const myRosterId = myRoster ? myRoster.roster_id : null;
-  const myName = me ? canonicalOwnerName(me.team_name || me.display_name) : "—";
+  const myName = me ? canonicalOwnerName(userDisplay(me)) : "—";
 
   // Draft state badge
   const statusBadge = el("span", {
@@ -8071,7 +8093,7 @@ function renderDraftWorkspace() {
     const r = d.rosters.find(rr => rr.roster_id === onClockRosterId);
     return r && u.user_id === r.owner_id;
   });
-  const onClockName = onClockUser ? canonicalOwnerName(onClockUser.team_name || onClockUser.display_name) : "—";
+  const onClockName = onClockUser ? canonicalOwnerName(userDisplay(onClockUser)) : "—";
 
   const myUpcomingOveralls = [];
   for (let rd = 1; rd <= (d.draft.rounds || 3); rd++) {
@@ -8108,7 +8130,7 @@ function renderDraftWorkspace() {
   function teamNameOf(rid) {
     const r = d.rosters.find(x => x.roster_id === rid);
     const u = r && d.users.find(uu => uu.user_id === r.owner_id);
-    return u ? canonicalOwnerName(u.team_name || u.display_name) : "—";
+    return u ? canonicalOwnerName(userDisplay(u)) : "—";
   }
   const boardCard = el("div", { class: "card" }, el("h2", {}, "Draft Board"));
   const boardScroll = el("div", { class: "draft-board-scroll" });
@@ -8461,7 +8483,7 @@ function renderDraftWorkspace() {
             : null,
         ),
         el("div", { class: "pick-history-by" },
-          rosterUser ? canonicalOwnerName(rosterUser.team_name || rosterUser.display_name) : "—"),
+          rosterUser ? canonicalOwnerName(userDisplay(rosterUser)) : "—"),
       ));
     });
     recentCard.appendChild(list);
@@ -8629,7 +8651,7 @@ function renderDraftWorkspace() {
         const rr = d.rosters.find(r => r.roster_id === p.rosterId);
         return rr && rr.owner_id === u.user_id;
       });
-      const teamName = team ? canonicalOwnerName(team.team_name || team.display_name) : "—";
+      const teamName = team ? canonicalOwnerName(userDisplay(team)) : "—";
       const isMine = p.rosterId === myRosterId;
       projCard.appendChild(el("div", { class: "pick-history-row" + (isMine ? " is-mine" : "") },
         el("div", { class: "pick-history-slot" }, `${p.round}.${String(p.slot).padStart(2, "0")}`),

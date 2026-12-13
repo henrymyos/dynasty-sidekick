@@ -17,7 +17,7 @@ Manager names: the default league shows each owner's real name from `OWNER_NAME_
 ## Tests
 
 ```sh
-npm test              # node --test (Max PF lineup math, owner-name lookup, minify, snapshot base)
+npm test              # node --test (Max PF lineup math, owner-name lookup, minify, snapshot base, finish projection + pick tiers)
 ```
 
 ## API functions

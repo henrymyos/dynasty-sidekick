@@ -2133,7 +2133,9 @@ function tierOfPickInRound(pir) {
 // Compute KTC superflex value totals for every roster in the current league.
 function computeManagerRankings() {
   if (!state.sleeper || !state.sleeper.seasons.length) return null;
-  if (!state.ktcDynasty || !state.ktcDynasty.players) return null;
+  // No values at all (live KTC and stored snapshots both down): every rank
+  // would just be roster order, so report no rankings instead.
+  if (!state.ktcDynasty || !Object.keys(state.ktcDynasty.players || {}).length) return null;
   const latestSeason = state.sleeper.seasons[state.sleeper.seasons.length - 1];
   // Current KTC dynasty values (re-key { normName: { value } } to { normName: value }).
   const ktcRaw = state.ktcDynasty.players || {};
@@ -2142,10 +2144,6 @@ function computeManagerRankings() {
   const ktcPicks = state.ktcDynasty.picks || {};
   const tradedPicks = state.sleeper.traded_picks || [];
 
-  const currentRookieDraft = (latestSeason.drafts || []).find(
-    d => d.rounds === 3 && (d.status === "pre_draft" || d.status === "drafting" || d.status === "complete")
-  ) || (latestSeason.drafts || [])[0];  // other leagues: any draft shape
-  const slotMap = currentRookieDraft ? currentRookieDraft.slot_to_roster_id || {} : {};
   const currentYear = parseInt(latestSeason.season, 10);
 
   function pickVal(season, round, tier) {
@@ -2204,30 +2202,14 @@ function computeManagerRankings() {
     return { roster_id: r.roster_id, name, playerValue, optimalValue };
   });
 
-  // Contender ranks (1 = strongest lineup) drive future-pick tier projection:
-  // strong teams pick late, weak teams pick early.
+  // Contender ranks (1 = strongest lineup) project picks beyond next season's
+  // (next season's follow the live standings; see pickTierFn).
   const preConRank = {};
   rows.slice().sort((a, b) => b.optimalValue - a.optimalValue)
     .forEach((r, i) => { preConRank[r.roster_id] = i + 1; });
-  const nTeamsForTier = rows.length || 12;
-  function tierForRoster(season, rosterId) {
-    if (season === currentYear) {
-      const entry = Object.entries(slotMap).find(([, r]) => r === rosterId);
-      if (!entry) return "mid";
-      const slot = parseInt(entry[0], 10);
-      if (slot <= 4) return "early";
-      if (slot <= 8) return "mid";
-      return "late";
-    }
-    // Future seasons: project draft position from current contender rank.
-    const rank = preConRank[rosterId];
-    if (rank == null) return "mid";
-    if (rank <= nTeamsForTier / 3) return "late";       // strong lineup → late pick
-    if (rank <= (2 * nTeamsForTier) / 3) return "mid";
-    return "early";                                      // weak lineup → early pick
-  }
+  const tierForRoster = pickTierFn(state.sleeper.seasons, preConRank);
 
-  const FUTURE_YEARS = [currentYear, currentYear + 1, currentYear + 2];
+  const FUTURE_YEARS = futurePickYears(currentYear, tradedPicks);
   const ROUNDS = [1, 2, 3];
   function rosterPickValue(rosterId) {
     let total = 0;
@@ -2421,7 +2403,8 @@ function renderRankings() {
   card.appendChild(el("div", { class: "pct", style: "margin-top:10px" },
     "Total = sum of latest KTC superflex values for each roster's players + every future pick currently owned " +
     "(originally theirs minus traded away plus acquired). Pick tier (Early / Mid / Late) is set by the current draft's slot order " +
-    "for 2026 picks; 2027/2028 pick tiers are projected from the original owner's current contender rank — strong lineups project late picks, weak lineups early. " +
+    "for this season's picks; next season's picks follow the original owner's projected slot from the current standings (Standings tab), " +
+    "and later picks the original owner's contender rank — strong lineups project late picks, weak lineups early. " +
     "Starters = KTC value of the optimal starting lineup (1 QB, 2 RB, 3 WR, 1 TE, 1 FLEX, 1 SF). " +
     "Age = value-weighted average age of the roster (older studs weigh more than bench depth). " +
     "Status is set by Contender rank (starting-lineup strength): top half of the league → Contender, " +
@@ -3378,33 +3361,12 @@ function leagueAssetModel() {
   const tradedPicks = state.sleeper.traded_picks || [];
 
   // ---------- Pick ownership map ----------
-  const currentRookieDraft = (latestSeason.drafts || []).find(
-    d => d.rounds === 3 && (d.status === "pre_draft" || d.status === "drafting" || d.status === "complete")
-  ) || (latestSeason.drafts || [])[0];  // other leagues: any draft shape
-  const slotMap = currentRookieDraft ? currentRookieDraft.slot_to_roster_id || {} : {};
   const currentYear = parseInt(latestSeason.season, 10);
-  // Future-pick tier projection from current contender ranks (strong lineup
-  // → late pick, weak → early), mirroring computeManagerRankings.
-  const mgrRankedForTiers = computeManagerRankings() || [];
+  // Pick tiers: same rules as computeManagerRankings (pickTierFn).
   const conRankForTiers = {};
-  mgrRankedForTiers.forEach(r => { conRankForTiers[r.roster_id] = r.cRank; });
-  const nTeamsForTiers = mgrRankedForTiers.length || 12;
-  function tierFor(season, originalRosterId) {
-    if (season !== currentYear) {
-      const rank = conRankForTiers[originalRosterId];
-      if (rank == null) return "mid";
-      if (rank <= nTeamsForTiers / 3) return "late";
-      if (rank <= (2 * nTeamsForTiers) / 3) return "mid";
-      return "early";
-    }
-    const entry = Object.entries(slotMap).find(([, r]) => r === originalRosterId);
-    if (!entry) return "mid";
-    const slot = parseInt(entry[0], 10);
-    if (slot <= 4) return "early";
-    if (slot <= 8) return "mid";
-    return "late";
-  }
-  const FUTURE_YEARS = [currentYear, currentYear + 1, currentYear + 2];
+  (computeManagerRankings() || []).forEach(r => { conRankForTiers[r.roster_id] = r.cRank; });
+  const tierFor = pickTierFn(state.sleeper.seasons, conRankForTiers);
+  const FUTURE_YEARS = futurePickYears(currentYear, tradedPicks);
   const ROUNDS = [1, 2, 3];
   // Picks whose draft has already been held are spent — they've turned into the
   // players now sitting on rosters, so they must not show up as tradeable
@@ -4671,12 +4633,15 @@ function renderAllPlayers() {
       const owner = user ? canonicalOwnerName(userDisplay(user)) : "—";
       (r.players || []).forEach(pid => {
         const p = state.sleeper.players[pid];
-        if (p) ownerByNorm[ktcNormalizeName(p.name)] = { owner, pid };
+        if (p) ownerByNorm[ktcNormalizeName(p.name)] = { owner, pid, p };
       });
     });
   }
 
   const all = Object.entries(state.ktcDynasty.players || {})
+    // Stored snapshots (live KTC down) carry only values: name rostered players from Sleeper.
+    .map(([norm, p]) => [norm, p.name ? p : ownerByNorm[norm] && { ...ownerByNorm[norm].p, value: p.value }])
+    .filter(([, p]) => p)
     .map(([norm, p]) => {
       const rostered = ownerByNorm[norm];
       return {
@@ -5753,8 +5718,21 @@ async function loadKtcDynasty() {
   try {
     const res = await fetch("/api/ktc-dynasty?" + ktcDynastyQuery(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
+    let data = await res.json();
     if (data.error) throw new Error(data.error);
+    // Live KTC comes back empty since KTC changed its page: price rosters,
+    // picks and rankings from the newest stored weekly snapshot instead
+    // (stored snapshots are superflex, no TE premium: only that scale).
+    if (!Object.keys(data.players || {}).length && ktcDynastyQuery() === "format=sf") {
+      while (state.valuesHistLoading) await new Promise(r => setTimeout(r, 100));
+      await loadValuesHist();
+      const stored = ktcPricesFrom(null, state.valuesHist);
+      if (stored) {
+        const players = {};
+        Object.entries(stored.players).forEach(([n, v]) => { players[n] = { value: v }; });
+        data = { ...data, players, picks: stored.picks, asOf: stored.label.replace("as of ", "") };
+      }
+    }
     state.ktcDynasty = data;
   } catch (e) {
     state.ktcDynastyError = e.message;
@@ -5987,26 +5965,17 @@ function maxPriceIn(priceSet) {
   return v;
 }
 
-// Projected Early/Mid/Late tier of a future pick from the ORIGINAL owner's
-// current contender rank (strong lineup → picks late). Memoized per KTC load.
-function projectedPickTier(originalRosterId) {
-  if (projectedPickTier._for !== state.ktcDynasty) {
-    const ranked = computeManagerRankings();
-    projectedPickTier._for = state.ktcDynasty;
-    projectedPickTier._ranks = null;
-    if (ranked) {
-      const map = {};
-      ranked.forEach(r => { map[r.roster_id] = r.cRank; });
-      projectedPickTier._ranks = { map, n: ranked.length };
-    }
+// Early/Mid/Late tier of a pick from its ORIGINAL owner's (projected) slot;
+// see pickTierFn. Memoized per KTC + Sleeper load.
+function projectedPickTier(season, originalRosterId) {
+  const f = projectedPickTier;
+  if (f._ktc !== state.ktcDynasty || f._sl !== state.sleeper) {
+    f._ktc = state.ktcDynasty; f._sl = state.sleeper;
+    const conRank = {};
+    (computeManagerRankings() || []).forEach(r => { conRank[r.roster_id] = r.cRank; });
+    f._fn = state.sleeper && state.sleeper.seasons.length ? pickTierFn(state.sleeper.seasons, conRank) : null;
   }
-  const info = projectedPickTier._ranks;
-  if (!info) return "mid";
-  const r = info.map[originalRosterId];
-  if (r == null) return "mid";
-  if (r <= info.n / 3) return "late";
-  if (r <= (2 * info.n) / 3) return "mid";
-  return "early";
+  return f._fn ? f._fn(season, originalRosterId) : "mid";
 }
 
 // Prices for trades newer than the last archived snapshot: live KTC values,
@@ -6016,7 +5985,7 @@ function ktcPricesFrom(live, hist) {
   if (live && live.players && Object.keys(live.players).length) {
     const players = {};
     Object.entries(live.players).forEach(([n, e]) => { if (e && e.value) players[n] = e.value; });
-    return { players, picks: live.picks || {}, label: "current" };
+    return { players, picks: live.picks || {}, label: live.asOf ? "as of " + live.asOf : "current" };
   }
   const i = hist && hist.dates ? hist.dates.length - 1 : -1;
   if (i < 0) return null;
@@ -6035,7 +6004,7 @@ function currentKtcPrices() {
   return f._out;
 }
 function ktcLiveEmpty() {
-  return !!state.ktcDynastyError || !!(state.ktcDynasty && !Object.keys(state.ktcDynasty.players || {}).length);
+  return !!state.ktcDynastyError || !!(state.ktcDynasty && (state.ktcDynasty.asOf || !Object.keys(state.ktcDynasty.players || {}).length));
 }
 
 // Value swing of a trade from myRosterId's perspective, as KTC's calculator
@@ -6054,7 +6023,7 @@ function evaluateTrade(trade, myRosterId, history, sleeperPlayers) {
     const picksMap = cur.picks;
     priceName = n => dyn[ktcNormalizeName(n)] || 0;
     pricePick = dp => {
-      const tier = projectedPickTier(dp.roster_id);
+      const tier = projectedPickTier(dp.season, dp.roster_id);
       return picksMap[`${dp.season}|${tier}|${dp.round}`]
         || pickValueWithFallback(picksMap, dp.season, dp.round) || 0;
     };
@@ -7399,6 +7368,104 @@ function seedStandings(teams, season) {
   return { seeds, out, order, homeRules, divCount };
 }
 
+// Standings rows for seedStandings from a season's Sleeper rosters.
+function standingsTeams(season) {
+  return season.rosters.map(r => {
+    const w = r.wins || 0, l = r.losses || 0, t = r.ties || 0;
+    const g = w + l + t;
+    return {
+      rid: r.roster_id, w, l, t, g,
+      pct: g ? (w + 0.5 * t) / g : 0,
+      pf: r.fpts || 0,
+      maxPf: r.ppts || 0,
+      div: r.division || null,
+    };
+  });
+}
+
+// Projected final place and next-draft slot per roster from the standings
+// as they are right now: playoff seeds (seedStandings) finish 1..P, with
+// decided playoff games overriding seed order; non-playoff teams finish
+// P+1..N in reverse draft order (home league: lowest Max PF picks 1.01).
+// Slot = N + 1 - place. Home league, checked against every draft 2020-2026:
+// final and 3rd-place games set picks 9-12, first-round losers pick 7-8 by Max PF.
+// Null before the season has games. Updates as Sleeper standings change.
+function projectedFinish(season) {
+  const teams = standingsTeams(season);
+  const n = teams.length;
+  if (!n || !teams.some(t => t.g)) return null;
+  const { seeds, order, homeRules } = seedStandings(teams, season);
+  const seedRids = new Set(seeds.map(s => s.rid));
+  const place = {};
+  const bracket = season.winners_bracket || [];
+  // shortcut: bracket places only count for teams the seeding rule also has in the playoffs; fine while the commissioner sets the bracket by that rule (2025 did).
+  bracket.forEach(m => {
+    if (m.p == null || m.w == null || m.l == null) return;
+    // Home league: the 5th-place game doesn't count (2019-2025 drafts).
+    if (homeRules && m.p >= 5) return;
+    if (seedRids.has(m.w)) place[m.w] = m.p;
+    if (seedRids.has(m.l)) place[m.l] = m.p + 1;
+  });
+  const lostIn = {};  // round a team dropped out of the title path
+  bracket.forEach(m => { if (m.p == null && m.l != null) lostIn[m.l] = m.r; });
+  const taken = new Set(Object.values(place));
+  const free = [];
+  for (let p = 1; p <= seeds.length; p++) if (!taken.has(p)) free.push(p);
+  seeds.map((s, i) => ({ rid: s.rid, i }))
+    .filter(s => place[s.rid] == null)
+    .sort((a, b) => ((lostIn[b.rid] || 99) - (lostIn[a.rid] || 99))
+      // Home league: teams out in the same round rank by Max PF (lowest picks first).
+      || (homeRules && lostIn[a.rid] ? seeds[b.i].maxPf - seeds[a.i].maxPf : 0)
+      || (a.i - b.i))
+    .forEach((s, k) => { place[s.rid] = free[k]; });
+  order.forEach((t, i) => { place[t.rid] = n - i; });
+  const slot = {};
+  Object.entries(place).forEach(([rid, p]) => { slot[rid] = n + 1 - p; });
+  return { place, slot, n };
+}
+
+// Early / Mid / Late from a draft slot (thirds; 1-4 / 5-8 / 9-12 for 12 teams).
+function tierForSlot(slot, n) {
+  if (slot <= n / 3) return "early";
+  if (slot <= (2 * n) / 3) return "mid";
+  return "late";
+}
+
+// Tier of a pick by its ORIGINAL owner's slot, never the current holder's:
+// the set order for this season's draft (else last season's final finish),
+// the live-standings projection for next season's, and contender rank
+// further out (conRank 1 = best lineup → late pick). Returns (season, rid).
+function pickTierFn(seasons, conRank) {
+  const latest = seasons[seasons.length - 1];
+  const prev = seasons[seasons.length - 2];
+  const year = parseInt(latest.season, 10);
+  const n = latest.rosters.length || 12;
+  const draft = (latest.drafts || []).find(
+    d => d.rounds === 3 && (d.status === "pre_draft" || d.status === "drafting" || d.status === "complete")
+  ) || (latest.drafts || [])[0];
+  const curSlot = {};
+  Object.entries((draft && draft.slot_to_roster_id) || {}).forEach(([s, rid]) => { curSlot[rid] = parseInt(s, 10); });
+  const prevFinish = !Object.keys(curSlot).length && prev ? projectedFinish(prev) : null;
+  const proj = projectedFinish(latest);
+  return (season, rid) => {
+    const s = parseInt(season, 10);
+    let slot = null;
+    if (s === year) slot = curSlot[rid] != null ? curSlot[rid] : prevFinish ? prevFinish.slot[rid] : null;
+    else if (s === year + 1 && proj) slot = proj.slot[rid];
+    else if (conRank && conRank[rid] != null) slot = n + 1 - conRank[rid];
+    return slot == null ? "mid" : tierForSlot(slot, n);
+  };
+}
+
+// Draft seasons whose picks are still assets: this season's through every
+// season Sleeper has traded picks for (at least two years out).
+function futurePickYears(currentYear, tradedPicks) {
+  const last = Math.max(currentYear + 2, ...(tradedPicks || []).map(t => parseInt(t.season, 10) || 0));
+  const out = [];
+  for (let y = currentYear; y <= last; y++) out.push(y);
+  return out;
+}
+
 // Current-season standings: who's in the playoffs right now and the live
 // rookie-draft order for everyone else. Home-league rules (matches the
 // Dynasty Leaderboards sheet): seeds alternate best record (PF tiebreak) /
@@ -7420,19 +7487,7 @@ function renderStandings() {
     return;
   }
   const season = state.sleeper.seasons[state.sleeper.seasons.length - 1];
-  const teams = season.rosters.map(r => {
-    const w = r.wins || 0, l = r.losses || 0, t = r.ties || 0;
-    const g = w + l + t;
-    return {
-      rid: r.roster_id,
-      name: canonicalUserName(rosterToOwner(season, r.roster_id)),
-      w, l, t, g,
-      pct: g ? (w + 0.5 * t) / g : 0,
-      pf: r.fpts || 0,
-      maxPf: r.ppts || 0,
-      div: r.division || null,
-    };
-  });
+  const teams = standingsTeams(season).map(t => ({ ...t, name: canonicalUserName(rosterToOwner(season, t.rid)) }));
   const played = Math.max(0, ...teams.map(t => t.g));
   if (!played) {
     main.appendChild(el("div", { class: "empty" }, "Standings appear once the " + season.season + " season has games."));
@@ -7737,19 +7792,20 @@ function renderHistory() {
     ));
   });
 
-  // Projected row for the current (unplayed) season, from contender ranks.
+  // Projected row for the season in progress, from the live standings.
   const latestSeason = state.sleeper.seasons[state.sleeper.seasons.length - 1];
   const latestDone = finishedYears.some(y => y.year === latestSeason.season);
-  if (!latestDone && state.ktcDynasty) {
-    const ranked = computeManagerRankings();
-    if (ranked) {
-      const projByName = {};
-      ranked.forEach(r => { projByName[r.name] = r.cRank; });
-      sBody.appendChild(el("tr", { class: "hist-proj" },
-        el("td", {}, latestSeason.season + " *"),
-        ...names.map(n => el("td", {}, projByName[n] != null ? String(projByName[n]) : "—")),
-      ));
-    }
+  const projFin = latestDone ? null : projectedFinish(latestSeason);
+  if (projFin) {
+    const projByName = {};
+    latestSeason.rosters.forEach(r => {
+      const u = rosterToOwner(latestSeason, r.roster_id);
+      if (u) projByName[canonicalUserName(u)] = projFin.place[r.roster_id];
+    });
+    sBody.appendChild(el("tr", { class: "hist-proj" },
+      el("td", {}, latestSeason.season + " *"),
+      ...names.map(n => el("td", {}, projByName[n] != null ? String(projByName[n]) : "—")),
+    ));
   }
 
   // Summary rows — clickable labels re-sort the manager columns.
@@ -7781,7 +7837,7 @@ function renderHistory() {
     "Standings derived from the next season's draft order (reverse of finish)" +
     (IS_DEFAULT_LEAGUE ? ". " : "; the latest season falls back to the playoff bracket plus record. ") +
     "Gold / silver / bronze = top three, green = made playoffs, red = bottom three. " +
-    (latestDone ? "" : "* Projected from current contender rankings.")));
+    (projFin ? "* Projected from the current standings: playoff seeds in seed order (decided playoff games override), then non-playoff teams in reverse draft order." : "")));
   main.appendChild(standCard);
 
   // ----- Card 2: regular-season records -----

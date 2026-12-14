@@ -44,7 +44,8 @@ def week_lineup(rid, wi):
 def game(g):
     a, b, p = g["a"], g["b"], g["p"]
     return dict(a=a, b=b, pA=r4(p), mlA=amer(p), mlB=amer(1 - p), fav=g["fav"], spread=g["spread"], total=g["total"],
-                projA=r1(g["ma"]), projB=r1(g["mb"]), **({"meet": r4(g["meet"])} if "meet" in g else {}))
+                projA=r1(g["ma"]), projB=r1(g["mb"]), **({"meet": r4(g["meet"])} if "meet" in g else {}),
+                **({"when": g["when"]} if "when" in g else {}))
 
 
 m14 = {m["roster_id"]: m["points"] for m in D["matchups"]["14"]}
@@ -66,7 +67,7 @@ data = dict(
     w15=[game(g) for g in ns["w15"]],
     w16=[game(g) for g in ns["w16"]],
     final=sorted((game(g) for g in ns["fin"]), key=lambda g: -g["meet"]),
-    sleeperBracket=dict(byes=[8, 5], round1=[[12, 6], [4, 3]]),  # Sleeper's auto bracket (Gridiron's sim.py alt run)
+    sleeperBracket=dict(byes=[8, 5], round1=[[12, 6], [4, 3]], reseeds=True),  # Sleeper's auto bracket (Gridiron's sim.py alt run); playoff_seed_type 1 = reseed
     availability={n: list(v) for n, v in ns["AV"].items()},
 )
 # self-check: these are Gridiron's numbers, not new ones

@@ -163,7 +163,7 @@
 
   <section aria-labelledby="h-w16">
     <h2 id="h-w16">Week 16 semifinals, if…</h2>
-    <p class="sub">Lines for each possible semifinal and how likely it is to happen.</p>
+    <p class="sub">Week 16 reseeds: the 1 seed plays the lowest seed left after week 15, the 2 seed plays the other winner. Lines for each possible semifinal, what has to happen, and how likely it is.</p>
     <div id="w16" class="ifs"></div>
   </section>
 
@@ -262,7 +262,7 @@
     body.querySelector(".lu-wrap").innerHTML = lineup(t, +b.dataset.w);
   });
 
-  // Bracket (league seeding: 1 plays the 4/5 winner, 2 plays the 3/6 winner)
+  // Bracket (week 16 reseeds: 1 plays the lowest seed left, 2 the other winner)
   const bySeed = Object.fromEntries(d.teams.map(t => [t.seed, t]));
   const row = (t, p) => `<div class="row"><span class="seed">${t.seed}</span>${esc(t.name)}<span class="p">${p}</span></div>`;
   const tbd = l => `<div class="row tbd"><span class="seed">–</span>${l}</div>`;
@@ -274,15 +274,15 @@
       <div class="card bg">${row(s[4], pct(w15p[s[4].id], 0))}${row(s[5], pct(w15p[s[5].id], 0))}</div>
     </div></div>
     <div class="round"><h3>Week 16 · Semifinals</h3><div class="games">
-      <div class="card bg">${row(s[1], "bye")}${tbd(`${esc(s[4].name)} / ${esc(s[5].name)} winner`)}</div>
-      <div class="card bg">${row(s[2], "bye")}${tbd(`${esc(s[3].name)} / ${esc(s[6].name)} winner`)}</div>
+      <div class="card bg">${row(s[1], "bye")}${tbd(`Lowest seed left: ${esc(s[6].name)} if they win, else the ${esc(s[4].name)} / ${esc(s[5].name)} winner`)}</div>
+      <div class="card bg">${row(s[2], "bye")}${tbd(`Other winner: ${esc(s[3].name)} if they win, else the ${esc(s[4].name)} / ${esc(s[5].name)} winner`)}</div>
     </div></div>
     <div class="round"><h3>Week 17 · Championship</h3><div class="games">
       <div class="card bg">${byOdds.filter(t => t.final >= .05).map(t => row(t, pct(t.final, 0) + " reach")).join("")}
       ${tbd(`Others: ${byOdds.filter(t => t.final < .05).map(t => esc(t.name) + " " + pct(t.final, 0)).join(", ")}`)}</div>
     </div></div>`;
   const sb = d.sleeperBracket;
-  $("sleeper-note").innerHTML = `<strong>Sleeper's bracket is wrong.</strong> Sleeper's auto bracket gives the byes to ${sb.byes.map(nm).join(" and ")} and has ${sb.round1.map(([a, b]) => `${nm(a)} playing ${nm(b)}`).join(", ")}. By the league rule (seeds alternate best record and most points), ${esc(s[2].name)} is the 2 seed with a bye, as shown above. If Sleeper's bracket stood, title odds would be ${[...d.teams].sort((a, b) => b.champSleeper - a.champSleeper).map(t => `${esc(t.name)} ${pct(t.champSleeper)}`).join(", ")}.`;
+  $("sleeper-note").innerHTML = `<strong>Sleeper's bracket is wrong.</strong> Sleeper's auto bracket gives the byes to ${sb.byes.map(nm).join(" and ")} and has ${sb.round1.map(([a, b]) => `${nm(a)} playing ${nm(b)}`).join(", ")}. By the league rule (seeds alternate best record and most points), ${esc(s[2].name)} is the 2 seed with a bye, as shown above. Both brackets reseed week 16 (Sleeper's reseed setting is on; it reseeded in 2023 and 2024), so ${esc(s[1].name)} never meets ${esc(s[3].name)} and ${esc(s[2].name)} never meets ${esc(s[6].name)} in the semis. If Sleeper's bracket stood, title odds would be ${[...d.teams].sort((a, b) => b.champSleeper - a.champSleeper).map(t => `${esc(t.name)} ${pct(t.champSleeper)}`).join(", ")}.`;
 
   // Week 15 lines
   const lineRows = g => [[g.a, g.pA, g.mlA, g.projA], [g.b, 1 - g.pA, g.mlB, g.projB]].map(([id, p, m, pr]) => {
@@ -299,11 +299,12 @@
 
   // Conditional semis and finals
   const ifCard = (g, happens) => {
+    const when = g.when ? ` <small class="muted">if ${g.when.map(nm).join(" and ")} win${g.when.length === 1 ? "s" : ""}</small>` : "";
     const spread = g.spread === 0 ? "PK" : `${nm(g.fav)} −${g.spread}`;
-    return `<div class="card if"><div class="t"><b>${nm(g.a)} vs ${nm(g.b)}</b><span class="meet muted">${happens < .005 ? "&lt;1%" : pct(happens, 0)} likely</span></div>
+    return `<div class="card if"><div class="t"><span><b>${nm(g.a)} vs ${nm(g.b)}</b>${when}</span><span class="meet muted">${happens < .005 ? "&lt;1%" : pct(happens, 0)} likely</span></div>
       <div class="d"><span>Win <b>${nm(g.a)} ${pct(g.pA, 0)}</b></span><span>Spread <b>${spread}</b></span><span>Money <b>${ml(g.mlA)} / ${ml(g.mlB)}</b></span><span>O/U <b>${g.total}</b></span><span>Proj <b>${pts(g.projA)}–${pts(g.projB)}</b></span></div></div>`;
   };
-  $("w16").innerHTML = d.w16.map(g => ifCard(g, T[g.b].semi)).join("");
+  $("w16").innerHTML = d.w16.map(g => ifCard(g, g.meet)).join("");
   $("w17").innerHTML = d.final.map(g => ifCard(g, g.meet)).join("");
 
   // Seeds

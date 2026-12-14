@@ -36,3 +36,23 @@ test("matchup lines reference real teams and fair moneylines", () => {
   }
   assert.ok(Math.abs(d.final.reduce((a, g) => a + g.meet, 0) - 1) < 0.002);
 });
+
+test("week 16 semis are reseeded: 1 seed plays the lowest seed left, for all 4 week-15 outcomes", () => {
+  const seed = Object.fromEntries(d.teams.map(t => [t.seed, t.id]));
+  const seedOf = Object.fromEntries(d.teams.map(t => [t.id, t.seed]));
+  const key = (a, b) => `${a}-${b}`;
+  const want = new Map();
+  for (const a of [seed[3], seed[6]]) for (const b of [seed[4], seed[5]]) {
+    const [hi, lo] = [a, b].sort((x, y) => seedOf[x] - seedOf[y]);
+    for (const pr of [key(seed[1], lo), key(seed[2], hi)]) want.set(pr, [...(want.get(pr) || []), [a, b]]);
+  }
+  assert.deepEqual(new Set(d.w16.map(g => key(g.a, g.b))), new Set(want.keys()));
+  assert.ok(!want.has(key(seed[1], seed[3])) && !want.has(key(seed[2], seed[6])));
+  const p15 = Object.fromEntries(d.w15.flatMap(g => [[g.a, g.pA], [g.b, 1 - g.pA]]));
+  for (const g of d.w16) {
+    const outs = want.get(key(g.a, g.b));
+    assert.deepEqual(g.when, outs[0].filter(w => outs.every(o => o.includes(w))), `${g.a}v${g.b} condition`);
+    const p = outs.reduce((s, [a, b]) => s + p15[a] * p15[b], 0);  // independent week-15 games
+    assert.ok(Math.abs(g.meet - p) < 0.01, `${g.a}v${g.b} meet ${g.meet} vs ${p}`);
+  }
+});

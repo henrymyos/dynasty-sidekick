@@ -49,3 +49,15 @@ Without a variable, the function that needs it returns a 500 error.
 
 - `sheets/leaderboard-sync.gs`: Apps Script that fills the weekly leaderboard sheet from `/api/sleeper` (install steps at the top of the file; not deployed).
 - `icon-1024.png`: full-size source art for the app icons (not deployed).
+
+## Playoff odds page (`/playoff-odds`)
+
+Static page `playoff-odds/index.html` reading a dated snapshot, `playoff-odds/data.json` (title odds, lines, bracket and every team's projected lineups for weeks 15-17). The numbers come from Gridiron's model in `~/Documents/Fantasy/playoffs-2026` (seeded, so the same data gives the same odds). Refresh:
+
+```sh
+cd ~/Documents/Fantasy/playoffs-2026 && python3 pull.py && python3 calib.py   # new Sleeper data
+cd - && python3 scripts/playoff-odds-export.py --as-of "Tue Dec 22, 2026 (Arizona)"
+npm test && git commit -am "Playoff odds: refresh snapshot"                   # push main to deploy
+```
+
+The export also rewrites Gridiron's HTML report and `results.json`. Injury chances (`AV`) and the week-14 notes live in Gridiron's `sim.py`; the model simulates from week 15, so once week 15 is played `sim.py` needs the real results first.

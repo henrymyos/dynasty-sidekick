@@ -319,7 +319,7 @@
     <p><b>Lines are fair.</b> Moneylines carry no vig; spreads and totals are set at even money. Odds are rounded.</p>
     <p><b>Injuries.</b> Out, IR and suspended players and taxi squads are left out; bench depth fills in. Chance to play (weeks 15/16/17), judged from Dec 13–14 reports: ${av.map(([n, a]) => `${esc(n)} ${a.map(x => Math.round(100 * x)).join("/")}`).join(", ")}.</p>
     <p><b>How much to trust it.</b> Rough guide only; weeks 16–17 projections are early. If projections are off on a team by a further ±10 points a week, title odds become ${[...d.teams].sort((a, b) => b.champSens - a.champSens).map(t => `${esc(t.name)} ${pct(t.champSens)}`).join(", ")}.</p>
-    <p><b>Snapshot.</b> Data as of ${esc(d.asOf)}. Week 14 records and points include scores so far; Monday night (PIT at JAX) wasn't expected to move a seed, and stat corrections can still move points. For fun, not real betting.</p>`;
+    <p><b>Snapshot.</b> Data as of ${esc(d.asOf)}. Week 14 is final (seeds unchanged); stat corrections can still move points. For fun, not real betting.</p>`;
 })();
 </script>
 </body>

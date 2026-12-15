@@ -12,7 +12,7 @@ import json, os, sys, argparse
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--sim-dir", default=os.path.expanduser("~/Documents/Fantasy/playoffs-2026"))
-ap.add_argument("--as-of", default="Mon Dec 14, 2026 (Arizona), before Monday night")
+ap.add_argument("--as-of", default="Tue Dec 15, 2026 (Arizona), week 14 final")
 ap.add_argument("--out", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "playoff-odds", "data.json"))
 args = ap.parse_args()
 out = os.path.abspath(args.out)
@@ -53,10 +53,11 @@ opp14 = {8: 6, 6: 8, 5: 3, 3: 5, 12: 7, 4: 9}  # week-14 opponents (from Gridiro
 teams = []
 for rid in SEED:
     s = R[rid]["settings"]
+    add = s["wins"] + s["losses"] + s.get("ties", 0) < 14  # Sleeper adds week 14 to settings once it's final
     won = m14[rid] > m14[opp14[rid]]
     teams.append(dict(
         id=rid, name=NAME[rid], team=TEAM[rid], seed=S[rid],
-        w=s["wins"] + won, l=s["losses"] + (not won), pf=round(s["fpts"] + s.get("fpts_decimal", 0) / 100 + m14[rid], 2),
+        w=s["wins"] + add * won, l=s["losses"] + add * (not won), pf=round(s["fpts"] + s.get("fpts_decimal", 0) / 100 + add * m14[rid], 2),
         earned="Best record" if S[rid] % 2 else "Most points",
         semi=r4(base["semi"][rid]), final=r4(base["final"][rid]), champ=r4(base["champ"][rid]), odds=amer(base["champ"][rid]),
         champSleeper=r4(alt["champ"][rid]), champSens=r4(sens["champ"][rid]), weeks=[week_lineup(rid, wi) for wi in range(3)]))

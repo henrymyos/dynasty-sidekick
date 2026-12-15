@@ -13,125 +13,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/tokens.css" />
-<style>
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); }
-  body { font: 16px/var(--lh-body) var(--font-ui); -webkit-text-size-adjust: 100%; font-variant-numeric: tabular-nums; }
-  main { max-width: 960px; margin: 0 auto; padding: var(--sp-6) var(--sp-4) var(--sp-16); }
-  a { color: var(--accent); }
-  :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-  .kicker { font-size: var(--fs-12); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .fun { display: inline-block; margin-left: var(--sp-2); padding: 2px 8px; border: 1px solid #FFC627; color: #FFC627; border-radius: var(--r-pill); }
-  h1 { font-size: var(--fs-32); line-height: var(--lh-head); letter-spacing: var(--ls-head); margin: var(--sp-2) 0 var(--sp-3); }
-  .dek { color: var(--muted); margin: 0; max-width: 62ch; }
-  h2 { font-size: var(--fs-20); letter-spacing: var(--ls-head); margin: var(--sp-12) 0 var(--sp-1); }
-  .sub { color: var(--muted); font-size: var(--fs-14); margin: 0 0 var(--sp-4); }
-  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin-top: var(--sp-6); background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
-  .tile { background: var(--surface-1); padding: var(--sp-4); }
-  .tile b { display: block; font-size: var(--fs-32); line-height: 1.1; letter-spacing: var(--ls-head); }
-  .tile span { font-size: var(--fs-12); color: var(--muted); }
-  .g { color: #3DDC97; } .a { color: var(--accent); } .y { color: #FFC627; } .r { color: var(--down); }
-  .card { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-inset); }
-  .muted { color: var(--muted); } small { font-size: var(--fs-12); color: var(--muted); }
-  .seed { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: var(--r-sm); background: var(--surface-3); font-size: var(--fs-12); font-weight: 700; color: var(--muted); }
-
-  /* Title odds */
-  .team { margin-bottom: var(--sp-3); }
-  .team-head { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-3); padding: var(--sp-4); align-items: center; }
-  .who { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
-  .who strong { font-size: var(--fs-16); }
-  .who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pct { text-align: right; font-size: var(--fs-24); font-weight: 800; letter-spacing: var(--ls-head); line-height: 1; }
-  .pct small { display: block; font-size: var(--fs-14); font-weight: 700; color: #3DDC97; margin-top: 4px; }
-  .bar { grid-column: 1 / -1; height: 8px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
-  .bar i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
-  .path { grid-column: 1 / -1; font-size: var(--fs-12); color: var(--muted); display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
-  details > summary { list-style: none; cursor: pointer; }
-  details > summary::-webkit-details-marker { display: none; }
-  .proj-sum { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--line); font-size: var(--fs-14); }
-  .proj-sum .wk { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-2); }
-  .proj-sum .wk span { color: var(--muted); font-size: var(--fs-12); }
-  .proj-sum .wk b { display: block; color: var(--ink); font-size: var(--fs-16); }
-  .chev { width: 20px; color: var(--muted); transition: transform var(--dur-state) var(--ease); }
-  details[open] .chev { transform: rotate(180deg); }
-  .proj-body { padding: 0 var(--sp-4) var(--sp-4); }
-  .seg { display: flex; gap: var(--sp-1); background: var(--surface-2); padding: 4px; border-radius: var(--r-md); margin-bottom: var(--sp-3); }
-  .seg button { flex: 1; min-height: var(--tap); border: 0; border-radius: var(--r-sm); background: transparent; color: var(--muted); font: 600 var(--fs-14) var(--font-ui); cursor: pointer; }
-  .seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); }
-  .seg button:disabled { opacity: .45; cursor: default; }
-
-  /* Lineup tables */
-  table { width: 100%; border-collapse: collapse; }
-  .lu td { padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: var(--fs-14); vertical-align: middle; }
-  .lu td.slot { width: 44px; color: var(--muted); font-size: var(--fs-12); font-weight: 700; }
-  .lu td.num { text-align: right; white-space: nowrap; font-weight: 600; }
-  .lu tr.tot td { border-bottom: 0; font-weight: 700; padding-top: 10px; }
-  .lu tr.bench td { color: var(--muted); }
-  .lu .hdr td { font-size: var(--fs-12); color: var(--muted); text-transform: uppercase; letter-spacing: var(--ls-label); padding-top: var(--sp-4); }
-  .tag { display: inline-block; font-size: var(--fs-12); font-weight: 700; color: #FFC627; margin-left: 4px; }
-  .tag.out { color: var(--down); }
-  .note { font-size: var(--fs-12); color: var(--muted); margin: var(--sp-2) 0 0; }
-
-  /* Bracket */
-  .bracket { display: grid; gap: var(--sp-3); }
-  .round h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-12); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--muted); }
-  .round .games { display: grid; gap: var(--sp-2); }
-  .bg { padding: var(--sp-2) var(--sp-3); }
-  .bg .row { display: flex; align-items: center; gap: var(--sp-2); min-height: 32px; font-size: var(--fs-14); }
-  .bg .row .p { margin-left: auto; font-weight: 700; }
-  .bg .row.tbd { color: var(--muted); }
-  .bg + .bg { margin-top: 0; }
-  .warn { border-color: rgba(255, 198, 39, .45); padding: var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-14); }
-  .warn strong { color: #FFC627; }
-
-  /* Lines */
-  .game { margin-bottom: var(--sp-3); }
-  .game-top { display: flex; justify-content: space-between; align-items: baseline; padding: var(--sp-4) var(--sp-4) 0; }
-  .game-top h3 { margin: 0; font-size: var(--fs-16); }
-  .lines td, .lines th { padding: 8px 4px; font-size: var(--fs-14); border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-  .lines th { font-size: var(--fs-12); color: var(--muted); font-weight: 600; }
-  .lines td:first-child, .lines th:first-child { text-align: left; white-space: normal; }
-  .lines tr:last-child td { border-bottom: 0; }
-  .lines .fav { color: #3DDC97; font-weight: 700; }
-  .game .pad { padding: var(--sp-2) var(--sp-4) var(--sp-4); }
-  .vs { display: grid; grid-template-columns: 1fr; gap: var(--sp-4); }
-  .vs h4 { margin: 0 0 var(--sp-1); font-size: var(--fs-14); }
-  .ifs { display: grid; gap: var(--sp-2); }
-  .if { padding: var(--sp-3) var(--sp-4); }
-  .if .t { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-14); }
-  .if .t b { font-size: var(--fs-16); }
-  .if .d { display: flex; flex-wrap: wrap; gap: 2px var(--sp-4); font-size: var(--fs-14); color: var(--muted); margin-top: 4px; }
-  .if .d b { color: var(--ink); font-weight: 600; }
-  .meet { display: inline-block; min-width: 64px; text-align: right; }
-
-  /* Standings */
-  .stand td, .stand th { padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: var(--fs-14); text-align: left; }
-  .stand th { font-size: var(--fs-12); color: var(--muted); font-weight: 600; }
-  .stand .n { text-align: right; white-space: nowrap; }
-  .stand tr:last-child td { border-bottom: 0; }
-  .hide-sm { display: none; }
-
-  .how { padding: var(--sp-4); font-size: var(--fs-14); color: var(--muted); }
-  .how p { margin: 0 0 var(--sp-3); } .how p:last-child { margin: 0; }
-  .how b { color: var(--ink); }
-  footer { margin-top: var(--sp-8); font-size: var(--fs-12); color: var(--muted); text-align: center; }
-  footer a { display: inline-flex; align-items: center; min-height: var(--tap); }
-  #err { display: none; padding: var(--sp-4); margin-top: var(--sp-6); }
-
-  @media (min-width: 640px) {
-    .tiles { grid-template-columns: repeat(4, 1fr); }
-    h1 { font-size: var(--fs-44); }
-    .hide-sm { display: table-cell; }
-  }
-  @media (min-width: 900px) {
-    main { padding-top: var(--sp-12); }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); align-items: start; }
-    .grid2 > * { margin-bottom: 0; }
-    .bracket { grid-template-columns: repeat(3, 1fr); align-items: center; }
-    .vs { grid-template-columns: 1fr 1fr; }
-    .ifs { grid-template-columns: 1fr 1fr; }
-  }
-</style>
+<link rel="stylesheet" href="/odds.css" />
 </head>
 <body>
 <main>
@@ -144,26 +26,27 @@
 
   <section aria-labelledby="h-odds">
     <h2 id="h-odds">Championship odds</h2>
-    <p class="sub">Tap a team for the projected points behind its odds: each week's best lineup and every player's projection.</p>
-    <div id="odds" class="grid2"></div>
+    <p class="sub">Ordered by title chance. Tap a team for its path and projected lineups.</p>
+    <div id="odds" class="card odds"></div>
   </section>
 
   <section aria-labelledby="h-bracket">
     <h2 id="h-bracket">Bracket</h2>
-    <p class="sub">Chance each team gets to that spot.</p>
-    <div id="bracket" class="bracket"></div>
-    <div class="card warn" id="sleeper-note"></div>
+    <p class="sub">Win chance in round one. Week 16 reseeds.</p>
+    <div id="bracket" class="bk"></div>
+    <p class="reach" id="reach"></p>
+    <div class="card callout" id="bracket-note"></div>
   </section>
 
   <section aria-labelledby="h-w15">
     <h2 id="h-w15">Week 15 lines</h2>
-    <p class="sub">Round one. Dave and Henry have byes.</p>
+    <p class="sub" id="w15sub">Round one.</p>
     <div id="w15" class="grid2"></div>
   </section>
 
   <section aria-labelledby="h-w16">
     <h2 id="h-w16">Week 16 semifinals, if…</h2>
-    <p class="sub">Week 16 reseeds: the 1 seed plays the lowest seed left after week 15, the 2 seed plays the other winner. Lines for each possible semifinal, what has to happen, and how likely it is.</p>
+    <p class="sub">The 1 seed plays the lowest seed left after week 15 and the 2 seed plays the other winner. Every possible semifinal, what has to happen, and how likely it is.</p>
     <div id="w16" class="ifs"></div>
   </section>
 
@@ -175,8 +58,10 @@
 
   <section aria-labelledby="h-seeds">
     <h2 id="h-seeds">Seeds</h2>
-    <p class="sub">Seeds alternate best record and most points (league rule).</p>
-    <div class="card" style="padding: 4px 12px"><table class="stand" id="seeds"></table></div>
+    <p class="sub">Seeds alternate best record and most points (league rule). Record ties break on points for.</p>
+    <ul class="rule" id="rule" aria-label="How each seed is earned"></ul>
+    <div class="card stand"><table id="seeds"></table></div>
+    <div class="callout muted" id="seed-notes"></div>
   </section>
 
   <section aria-labelledby="h-how">
@@ -188,139 +73,16 @@
   <footer><a href="/">Dynasty Sidekick</a> · odds by Gridiron</footer>
 </main>
 <script>
-(async () => {
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const pct = (x, d = 1) => (100 * x).toFixed(d) + "%";
-  const ml = s => String(s).replace("-", "−");
-  const pts = x => Number(x).toFixed(1);
-  const $ = id => document.getElementById(id);
-  let d;
-  try {
-    const r = await fetch("/playoff-odds/data.json", { cache: "no-cache" });
-    if (!r.ok) throw new Error(r.status);
-    d = await r.json();
-  } catch (e) { $("err").style.display = "block"; $("dek").textContent = ""; return; }
-
-  const T = Object.fromEntries(d.teams.map(t => [t.id, t]));
-  const nm = id => esc(T[id].name);
-  const byOdds = [...d.teams].sort((a, b) => b.champ - a.champ);
-  const fav = byOdds[0], byes = d.teams.filter(t => t.seed <= 2);
-  const WEEKS = [15, 16, 17];
-  const chev = '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-
-  // Header (layout follows the league's "playoff scenarios" page: headline, dek, stat tiles)
-  $("headline").textContent = `${fav.name} is the favorite: ${pct(fav.champ, 0)} to win the title`;
-  $("dek").innerHTML = `Six teams left, three weeks to go. Odds come from ${d.sims.toLocaleString()} simulations of weeks 15–17, with every team starting its best projected lineup. Updated ${esc(d.asOf)}.`;
-  const second = byOdds[1];
-  $("tiles").innerHTML = [
-    ["g", "6", "Teams left"],
-    ["a", pct(fav.champ, 0), `${esc(fav.name)}, the favorite`],
-    ["y", pct(second.champ, 0), `${esc(second.name)}, next best`],
-    ["r", byes.length, `First-round byes (${byes.map(t => esc(t.name)).join(", ")})`],
-  ].map(([c, n, l]) => `<div class="tile"><b class="${c}">${n}</b><span>${l}</span></div>`).join("");
-
-  // Lineup table for one team-week
-  const avTag = p => p.av < 1 ? `<span class="tag${p.av === 0 ? " out" : ""}">${p.av === 0 ? "out" : Math.round(100 * p.av) + "%"}</span>` : "";
-  const benchTag = p => p.av === 0 ? `<span class="tag out">${esc(p.st || "out")}</span>` : avTag(p);
-  function lineup(t, wi, withBench = true) {
-    const w = t.weeks[wi];
-    const rows = w.starters.map(s => `<tr><td class="slot">${s.slot}</td><td>${s.n ? esc(s.n) + ` <small>${esc(s.pos)} · ${esc(s.tm)}</small>` + avTag(s) : '<span class="muted">empty</span>'}</td><td class="num">${pts(s.pts)}</td></tr>`).join("");
-    const bench = withBench ? w.bench.filter(b => b.pts > 0 || b.av === 0) : [];
-    const brows = bench.length ? `<tr class="hdr"><td colspan="3">Bench</td></tr>` + bench.map(b => `<tr class="bench"><td class="slot">BN</td><td>${esc(b.n)} <small>${esc(b.pos)} · ${esc(b.tm)}</small>${benchTag(b)}</td><td class="num">${b.av === 0 ? "–" : pts(b.pts)}</td></tr>`).join("") : "";
-    return `<table class="lu"><tbody>${rows}<tr class="tot"><td></td><td>Lineup total</td><td class="num">${pts(w.total)}</td></tr>${brows}</tbody></table>`;
-  }
-
-  // Championship odds + projected points (expandable)
-  const maxChamp = fav.champ;
-  $("odds").innerHTML = byOdds.map(t => {
-    const bye = t.seed <= 2;
-    const first = bye ? 1 : 0;
-    const wk = WEEKS.map((n, i) => `<div><span>Wk ${n}</span><b>${bye && i === 0 ? "Bye" : pts(t.weeks[i].model)}</b></div>`).join("");
-    const seg = WEEKS.map((n, i) => `<button type="button" data-w="${i}" aria-pressed="${i === first}" ${bye && i === 0 ? "disabled" : ""}>Week ${n}</button>`).join("");
-    return `<article class="card team">
-      <div class="team-head">
-        <div class="who"><span class="seed" title="Seed">${t.seed}</span><div style="min-width:0"><strong>${esc(t.name)}</strong><br><small>${esc(t.team)}</small></div></div>
-        <div class="pct">${pct(t.champ)}<small>${ml(t.odds)}</small></div>
-        <div class="bar" role="img" aria-label="${pct(t.champ)} title chance"><i style="width:${(100 * t.champ / maxChamp).toFixed(1)}%"></i></div>
-        <div class="path"><span>Semis: <b>${bye ? "bye" : pct(t.semi, 0)}</b></span><span>Final: <b>${pct(t.final, 0)}</b></span><span>Title: <b>${pct(t.champ)}</b></span></div>
-      </div>
-      <details>
-        <summary class="proj-sum"><span class="wk">${wk}</span>${chev}<span class="sr" style="position:absolute;left:-9999px">Projected points, show lineups</span></summary>
-        <div class="proj-body" data-team="${t.id}">
-          <div class="seg" role="group" aria-label="Week">${seg}</div>
-          <div class="lu-wrap">${lineup(t, first)}</div>
-          <p class="note">Week totals above = the model's average after injury chances. Lineup total = this lineup if everyone listed plays. Yellow % = chance that player suits up.</p>
-        </div>
-      </details>
-    </article>`;
-  }).join("");
-  $("odds").addEventListener("click", e => {
-    const b = e.target.closest(".seg button");
-    if (!b || b.disabled) return;
-    const body = b.closest(".proj-body"), t = T[body.dataset.team];
-    body.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
-    body.querySelector(".lu-wrap").innerHTML = lineup(t, +b.dataset.w);
-  });
-
-  // Bracket (week 16 reseeds: 1 plays the lowest seed left, 2 the other winner)
-  const bySeed = Object.fromEntries(d.teams.map(t => [t.seed, t]));
-  const row = (t, p) => `<div class="row"><span class="seed">${t.seed}</span>${esc(t.name)}<span class="p">${p}</span></div>`;
-  const tbd = l => `<div class="row tbd"><span class="seed">–</span>${l}</div>`;
-  const w15p = Object.fromEntries(d.w15.flatMap(g => [[g.a, g.pA], [g.b, 1 - g.pA]]));
-  const s = bySeed;
-  $("bracket").innerHTML = `
-    <div class="round"><h3>Week 15 · Round 1</h3><div class="games">
-      <div class="card bg">${row(s[3], pct(w15p[s[3].id], 0))}${row(s[6], pct(w15p[s[6].id], 0))}</div>
-      <div class="card bg">${row(s[4], pct(w15p[s[4].id], 0))}${row(s[5], pct(w15p[s[5].id], 0))}</div>
-    </div></div>
-    <div class="round"><h3>Week 16 · Semifinals</h3><div class="games">
-      <div class="card bg">${row(s[1], "bye")}${tbd(`Lowest seed left: ${esc(s[6].name)} if they win, else the ${esc(s[4].name)} / ${esc(s[5].name)} winner`)}</div>
-      <div class="card bg">${row(s[2], "bye")}${tbd(`Other winner: ${esc(s[3].name)} if they win, else the ${esc(s[4].name)} / ${esc(s[5].name)} winner`)}</div>
-    </div></div>
-    <div class="round"><h3>Week 17 · Championship</h3><div class="games">
-      <div class="card bg">${byOdds.filter(t => t.final >= .05).map(t => row(t, pct(t.final, 0) + " reach")).join("")}
-      ${tbd(`Others: ${byOdds.filter(t => t.final < .05).map(t => esc(t.name) + " " + pct(t.final, 0)).join(", ")}`)}</div>
-    </div></div>`;
-  const sb = d.sleeperBracket;
-  $("sleeper-note").innerHTML = `<strong>Sleeper's bracket is wrong.</strong> Sleeper's auto bracket gives the byes to ${sb.byes.map(nm).join(" and ")} and has ${sb.round1.map(([a, b]) => `${nm(a)} playing ${nm(b)}`).join(", ")}. By the league rule (seeds alternate best record and most points), ${esc(s[2].name)} is the 2 seed with a bye, as shown above. Both brackets reseed week 16 (Sleeper's reseed setting is on; it reseeded in 2023 and 2024), so ${esc(s[1].name)} never meets ${esc(s[3].name)} and ${esc(s[2].name)} never meets ${esc(s[6].name)} in the semis. If Sleeper's bracket stood, title odds would be ${[...d.teams].sort((a, b) => b.champSleeper - a.champSleeper).map(t => `${esc(t.name)} ${pct(t.champSleeper)}`).join(", ")}.`;
-
-  // Week 15 lines
-  const lineRows = g => [[g.a, g.pA, g.mlA, g.projA], [g.b, 1 - g.pA, g.mlB, g.projB]].map(([id, p, m, pr]) => {
-    const isFav = id === g.fav, sp = g.spread === 0 ? "PK" : (isFav ? "−" : "+") + g.spread;
-    return `<tr><td><strong>${nm(id)}</strong> <small>(${T[id].seed})</small></td><td>${pts(pr)}</td><td${isFav ? ' class="fav"' : ""}>${pct(p)}</td><td>${sp}</td><td>${ml(m)}</td></tr>`;
-  }).join("");
-  $("w15").innerHTML = d.w15.map(g => `<article class="card game">
-    <div class="game-top"><h3>${nm(g.a)} vs ${nm(g.b)}</h3><small>O/U ${g.total}</small></div>
-    <div class="pad"><table class="lines"><thead><tr><th>Team</th><th>Proj</th><th>Win</th><th>Spread</th><th>Money</th></tr></thead><tbody>${lineRows(g)}</tbody></table></div>
-    <details><summary class="proj-sum"><span style="flex:1">Projected lineups</span>${chev}</summary>
-      <div class="proj-body vs">${[g.a, g.b].map(id => `<div><h4>${nm(id)}</h4>${lineup(T[id], 0, false)}</div>`).join("")}</div>
-    </details>
-  </article>`).join("");
-
-  // Conditional semis and finals
-  const ifCard = (g, happens) => {
-    const when = g.when ? ` <small class="muted">if ${g.when.map(nm).join(" and ")} win${g.when.length === 1 ? "s" : ""}</small>` : "";
-    const spread = g.spread === 0 ? "PK" : `${nm(g.fav)} −${g.spread}`;
-    return `<div class="card if"><div class="t"><span><b>${nm(g.a)} vs ${nm(g.b)}</b>${when}</span><span class="meet muted">${happens < .005 ? "&lt;1%" : pct(happens, 0)} likely</span></div>
-      <div class="d"><span>Win <b>${nm(g.a)} ${pct(g.pA, 0)}</b></span><span>Spread <b>${spread}</b></span><span>Money <b>${ml(g.mlA)} / ${ml(g.mlB)}</b></span><span>O/U <b>${g.total}</b></span><span>Proj <b>${pts(g.projA)}–${pts(g.projB)}</b></span></div></div>`;
-  };
-  $("w16").innerHTML = d.w16.map(g => ifCard(g, g.meet)).join("");
-  $("w17").innerHTML = d.final.map(g => ifCard(g, g.meet)).join("");
-
-  // Seeds
-  const r1 = { 3: "plays " + esc(s[6].name), 6: "plays " + esc(s[3].name), 4: "plays " + esc(s[5].name), 5: "plays " + esc(s[4].name), 1: "bye", 2: "bye" };
-  $("seeds").innerHTML = `<thead><tr><th>#</th><th>Team</th><th class="n">W-L</th><th class="n">PF</th><th class="hide-sm">Earned by</th><th class="hide-sm">Week 15</th></tr></thead><tbody>` +
-    [...d.teams].sort((a, b) => a.seed - b.seed).map(t => `<tr><td>${t.seed}</td><td><strong>${esc(t.name)}</strong><br><small>${esc(t.team)}</small></td><td class="n">${t.w}-${t.l}</td><td class="n">${t.pf.toFixed(2)}</td><td class="hide-sm">${t.earned}</td><td class="hide-sm">${r1[t.seed]}</td></tr>`).join("") + "</tbody>";
-
-  // Assumptions
-  const av = Object.entries(d.availability).filter(([n]) => n !== "Tommy DeVito" && n !== "Caleb Douglas");
-  $("how").innerHTML = `
-    <p><b>Score model.</b> Each team's weekly score = its best projected lineup (Sleeper projections, league scoring, ×${d.k}) plus random noise with a ${d.sd}-point standard deviation. Both numbers were measured on weeks 1–14 of this season. ${d.sims.toLocaleString()} simulated playoffs.</p>
-    <p><b>Lines are fair.</b> Moneylines carry no vig; spreads and totals are set at even money. Odds are rounded.</p>
-    <p><b>Injuries.</b> Out, IR and suspended players and taxi squads are left out; bench depth fills in. Chance to play (weeks 15/16/17), judged from Dec 13–14 reports: ${av.map(([n, a]) => `${esc(n)} ${a.map(x => Math.round(100 * x)).join("/")}`).join(", ")}.</p>
-    <p><b>How much to trust it.</b> Rough guide only; weeks 16–17 projections are early. If projections are off on a team by a further ±10 points a week, title odds become ${[...d.teams].sort((a, b) => b.champSens - a.champSens).map(t => `${esc(t.name)} ${pct(t.champSens)}`).join(", ")}.</p>
-    <p><b>Snapshot.</b> Data as of ${esc(d.asOf)}. Week 14 is final (seeds unchanged); stat corrections can still move points. For fun, not real betting.</p>`;
-})();
+window.ODDS = {
+  data: "/playoff-odds/data.json",
+  avSkip: ["Tommy DeVito", "Caleb Douglas"],
+  injuries: "Out, IR and suspended players and taxi squads are left out; bench depth fills in. Chance to play (weeks 15/16/17), judged from Dec 13–14 reports:",
+  bracketNote: ({ d, s, nm, esc, pct }) => {
+    const sb = d.sleeperBracket;
+    return `<p><strong>Sleeper's bracket is wrong.</strong> Sleeper's auto bracket gives the byes to ${sb.byes.map(nm).join(" and ")} and has ${sb.round1.map(([a, b]) => `${nm(a)} playing ${nm(b)}`).join(", ")}. By the league rule (seeds alternate best record and most points), ${esc(s[2].name)} is the 2 seed with a bye, as shown above.</p><p>Both brackets reseed week 16 (Sleeper's reseed setting is on; it reseeded in 2023 and 2024), so ${esc(s[1].name)} never meets ${esc(s[3].name)} and ${esc(s[2].name)} never meets ${esc(s[6].name)} in the semis. If Sleeper's bracket stood, title odds would be ${[...d.teams].sort((a, b) => b.champSleeper - a.champSleeper).map(t => `${esc(t.name)} ${pct(t.champSleeper)}`).join(", ")}.</p>`;
+  },
+};
 </script>
+<script src="/odds.js"></script>
 </body>
 </html>

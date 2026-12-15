@@ -52,7 +52,7 @@ Without a variable, the function that needs it returns a 500 error.
 
 ## Playoff odds page (`/playoff-odds`)
 
-Static page `playoff-odds/index.html` reading a dated snapshot, `playoff-odds/data.json` (title odds, lines, bracket and every team's projected lineups for weeks 15-17). The numbers come from Gridiron's model in `~/Documents/Fantasy/playoffs-2026` (seeded, so the same data gives the same odds). Refresh:
+Both odds pages share `odds.css` and `odds.js` (one renderer; each page's `index.html` only sets `window.ODDS`: data URL, injury text, bracket note). Static page `playoff-odds/index.html` reading a dated snapshot, `playoff-odds/data.json` (title odds, lines, bracket and every team's projected lineups for weeks 15-17). The numbers come from Gridiron's model in `~/Documents/Fantasy/playoffs-2026` (seeded, so the same data gives the same odds). Refresh:
 
 ```sh
 cd ~/Documents/Fantasy/playoffs-2026 && python3 pull.py && python3 calib.py   # new Sleeper data
@@ -64,7 +64,7 @@ The export also rewrites Gridiron's HTML report and `results.json`. Injury chanc
 
 ## FCFFL playoff odds page (`/fcffl-playoff-odds`)
 
-Same design for the FCFFL league (1QB, 8 starters, 6 playoff teams, weeks 15-17), reading `fcffl-playoff-odds/data.json`. Model in `~/Documents/Fantasy/playoffs-2026-fcffl` (copy of the Family Dynasty one with the FCFFL seeds, slots and injury chances). League rules (pinned in the league chat): seeds 1-2 get byes, 3v6 and 4v5, week 16 reseeds (1 seed plays the lowest seed left); Sleeper's own bracket matches. Refresh:
+Same design for the FCFFL league (1QB, 8 starters, 6 playoff teams, weeks 15-17), reading `fcffl-playoff-odds/data.json`. Model in `~/Documents/Fantasy/playoffs-2026-fcffl` (copy of the Family Dynasty one with the FCFFL seeds, slots and injury chances). Seeding is Family Dynasty's rule (Henry, Dec 15: seeds 1, 3, 5 best record; 2, 4, 6 most points for; each pick from the teams left, record ties on points for; `alt_seeds` in the sim's `bracket.py`, same as `seedStandings` here). League pin: seeds 1-2 get byes, 3v6 and 4v5, week 16 reseeds (1 seed plays the lowest seed left); Sleeper's own bracket has the same games. Refresh:
 
 ```sh
 cd ~/Documents/Fantasy/playoffs-2026-fcffl && python3 pull.py && python3 calib.py && python3 test_bracket.py
@@ -72,4 +72,4 @@ cd - && python3 scripts/fcffl-playoff-odds-export.py --as-of "Tue Dec 22, 2026 (
 npm test && git commit -am "FCFFL playoff odds: refresh snapshot"                 # push main to deploy
 ```
 
-Update `SEED`, `NAME`, `AV` and the week-14 references in that `sim.py` after each round (seeds are record, then points for; once week 15 is played the sim needs the real results first). Doug and Damon are first names read from the league chat (not in the owner map above).
+Update `SEED`, `NAME`, `AV` and the week-14 references in that `sim.py` after each round (seeds come from `alt_seeds` over all 12 teams, so nothing to edit by hand; once week 15 is played the sim needs the real results first). Doug and Damon are first names read from the league chat (not in the owner map above).

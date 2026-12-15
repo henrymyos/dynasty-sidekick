@@ -48,17 +48,13 @@ def game(g):
                 **({"when": g["when"]} if "when" in g else {}))
 
 
-m14 = {m["roster_id"]: m["points"] for m in D["matchups"]["14"]}
-opp14 = {m["roster_id"]: n["roster_id"] for m in D["matchups"]["14"] for n in D["matchups"]["14"]
-         if n["matchup_id"] == m["matchup_id"] and n["roster_id"] != m["roster_id"]}
+SB, EARNED, TIES = ns["SB"], ns["EARNED"], ns["TIES"]
 teams = []
-for rid in SEED:
-    s = R[rid]["settings"]
-    add = s["wins"] + s["losses"] + s.get("ties", 0) < 14  # Sleeper adds week 14 to settings once it's final (it has here: add is False)
-    won = m14[rid] > m14[opp14[rid]]
+for rid in SEED:  # seed order, same fields for every team
+    x = SB[rid]
     teams.append(dict(
-        id=rid, name=NAME[rid], team=TEAM[rid], seed=S[rid],
-        w=s["wins"] + add * won, l=s["losses"] + add * (not won), pf=round(s["fpts"] + s.get("fpts_decimal", 0) / 100 + add * m14[rid], 2),
+        id=rid, name=NAME[rid], team=TEAM[rid], seed=S[rid], earned=EARNED[rid],
+        w=x["w"], l=x["l"], t=x["t"], pf=x["pf"],
         semi=r4(base["semi"][rid]), final=r4(base["final"][rid]), champ=r4(base["champ"][rid]), odds=amer(base["champ"][rid]),
         champSens=r4(sens["champ"][rid]), weeks=[week_lineup(rid, wi) for wi in range(3)]))
 
@@ -68,7 +64,9 @@ rd1 = sorted(sorted([m["t1"], m["t2"]]) for m in wb if m["r"] == 1)
 byes = sorted(m["t1"] for m in wb if m["r"] == 2 and "p" not in m and m["t2"] is None)
 data = dict(
     asOf=args.as_of, sims=ns["N"], sd=ns["SD"], k=round(K, 3),
-    me=12, teams=teams,
+    teams=teams,
+    field=[dict(id=x["id"], w=x["w"], l=x["l"], t=x["t"], pf=x["pf"]) for x in ns["STAND"]],  # all 12 teams: the seeding rule picks from these
+    ties=TIES,
     w15=[game(g) for g in ns["w15"]],
     w16=[game(g) for g in ns["w16"]],
     final=sorted((game(g) for g in ns["fin"]), key=lambda g: -g["meet"]),

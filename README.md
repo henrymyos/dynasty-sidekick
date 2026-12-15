@@ -61,3 +61,15 @@ npm test && git commit -am "Playoff odds: refresh snapshot"                   # 
 ```
 
 The export also rewrites Gridiron's HTML report and `results.json`. Injury chances (`AV`) and the week-14 notes live in Gridiron's `sim.py`; the model simulates from week 15, so once week 15 is played `sim.py` needs the real results first.
+
+## FCFFL playoff odds page (`/fcffl-playoff-odds`)
+
+Same design for the FCFFL league (1QB, 8 starters, 6 playoff teams, weeks 15-17), reading `fcffl-playoff-odds/data.json`. Model in `~/Documents/Fantasy/playoffs-2026-fcffl` (copy of the Family Dynasty one with the FCFFL seeds, slots and injury chances). League rules (pinned in the league chat): seeds 1-2 get byes, 3v6 and 4v5, week 16 reseeds (1 seed plays the lowest seed left); Sleeper's own bracket matches. Refresh:
+
+```sh
+cd ~/Documents/Fantasy/playoffs-2026-fcffl && python3 pull.py && python3 calib.py && python3 test_bracket.py
+cd - && python3 scripts/fcffl-playoff-odds-export.py --as-of "Tue Dec 22, 2026 (Arizona)"
+npm test && git commit -am "FCFFL playoff odds: refresh snapshot"                 # push main to deploy
+```
+
+Update `SEED`, `NAME`, `AV` and the week-14 references in that `sim.py` after each round (seeds are record, then points for; once week 15 is played the sim needs the real results first). Doug and Damon are first names read from the league chat (not in the owner map above).

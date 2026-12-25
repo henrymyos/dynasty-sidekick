@@ -621,14 +621,14 @@
   .tone-rob-you { background: linear-gradient(90deg, #b91c1c, #dc2626); }
   .tc-side-labels { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
   .tc-panel h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .tc-team { color: var(--muted); font-weight: 400; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tc-team { color: var(--muted); font-weight: 400; font-size: 12px; }
   .tc-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
   .tc-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 26px; gap: 10px; align-items: center; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 6px 4px 6px 8px; }
   .tc-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: top; background: #0b0f14; display: block; }
   .tc-avatar.big { width: 48px; height: 48px; }
   .tc-avatar.pick { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--accent); border: 1px solid var(--border); }
   .tc-row-main { min-width: 0; }
-  .tc-row-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tc-row-name { font-weight: 600; overflow-wrap: anywhere; }
   .tc-row-meta { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); margin-top: 3px; flex-wrap: wrap; }
   .tc-row-val { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
   .tc-x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; padding: 4px; }
@@ -636,14 +636,28 @@
   .tc-empty { color: var(--muted); font-size: 12px; padding: 16px 6px; text-align: center; border: 1px dashed var(--border); border-radius: var(--r-md); }
   .tc-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); margin: 0 2px 10px; }
   .tc-total b { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
-  .tc-search { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-sm); padding: 9px 10px; font-size: 14px; margin-bottom: 8px; font-family: inherit; }
+  .tc-search { width: 100%; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: var(--r-sm); padding: 9px 44px 9px 10px; font-size: 16px; /* smaller makes iPhones zoom in */ font-family: inherit; }
   .tc-search:focus { outline: none; border-color: var(--accent); }
+  .tc-search::-webkit-search-cancel-button { display: none; }
+  .search-box { position: relative; margin-bottom: 8px; }
+  .search-clear { position: absolute; top: 0; right: 0; width: var(--tap); height: var(--tap); background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .search-clear:hover { color: var(--text); }
+  .undo-bar .lp-btn { color: var(--accent); font-weight: 600; }
+  .show-more { width: 100%; justify-content: center; margin-top: 12px; }
+  .show-more[hidden] { display: none; }
+  /* Sticky, not fixed: it takes its own room at the end of the page, so it never covers the last row. */
+  .tc-mini { display: none; }
+  @media (max-width: 800px) {
+    .tc-mini { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 5; display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--tap); margin-top: 12px; padding: 8px 14px; background: var(--surface-3); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+    .tc-mini b { flex: 1; }
+  }
+  .undo-bar { position: fixed; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 16px; white-space: nowrap; background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font-size: 14px; }
   .tc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; max-height: 380px; overflow-y: auto; padding: 2px; }
   .tc-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 6px; background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--r-md); cursor: pointer; color: var(--text); font: inherit; min-width: 0; }
   .tc-card:hover { border-color: var(--accent); }
   .tc-card.suggest { border-color: #e8cc00; box-shadow: inset 0 0 0 1px rgba(232,204,0,.35); }
   .tc-badge { position: absolute; top: 3px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #e8cc00; background: rgba(13,17,23,.9); padding: 1px 5px; border-radius: var(--r-sm); z-index: 1; }
-  .tc-card-name { font-size: 12px; width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tc-card-name { font-size: 12px; width: 100%; text-align: center; line-height: 1.3; overflow-wrap: anywhere; }
   .tc-card-val { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .tc-card-val .tc-trend { margin-left: 4px; }
   .tc-trend { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -712,7 +726,7 @@
   /* Roster-detail variant — much tighter left indent than the pick history. */
   .roster-row {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     align-items: center;
     padding: 5px 8px;
@@ -725,11 +739,6 @@
     flex-wrap: wrap;
     gap: 6px;
     min-width: 0;
-  }
-  .roster-row .name-line .player-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .roster-row .meta {
     color: var(--muted);
@@ -1043,7 +1052,7 @@
   /* ----- Lineup / Waivers polish ----- */
   .lineup-row {
     display: grid;
-    grid-template-columns: 56px 1fr auto;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
     gap: 12px;
     align-items: center;
     padding: 10px 12px;
@@ -1085,13 +1094,8 @@
     gap: 6px;
     font-weight: 500;
     color: var(--text);
-    overflow: hidden;
   }
-  .player-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+  .player-name { min-width: 0; overflow-wrap: anywhere; }
   .player-meta-line {
     display: flex;
     align-items: center;
@@ -1121,7 +1125,6 @@
     color: var(--hit);
     font-size: 12px;
     font-weight: 600;
-    white-space: nowrap;
   }
   .proj-points {
     font-size: 18px;
@@ -1359,6 +1362,10 @@
       scrollbar-width: none;
     }
     nav.tabs::-webkit-scrollbar { display: none; }
+    nav.tabs {
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
+      mask-image: linear-gradient(to right, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
+    }
     nav.tabs button {
       flex-shrink: 0;
       padding: 8px 12px;
@@ -1397,7 +1404,6 @@
     .pick-row.with-slot {
       grid-template-columns: 60px 42px minmax(0, 1fr) 72px;
     }
-    .pick-player { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pick-result { font-size: 12px; padding: 2px 4px; }
     .round-header { font-size: 12px; }
 
@@ -1595,6 +1601,12 @@ function classifyColor(hex) {
 const LS_WORKSPACE = "dp.workspace.v1";
 const LS_DRAFT_USER = "dp.draftUserId.v1";
 const LS_DRAFT_MODE = "dp.draftMode.v1";
+const LS_VIEW = "dp.view.v1." + LEAGUE_ID;   // { tabs: { drafts, team }, waivers, allPlayers, tradesTeam }
+const POS_FILTERS = ["ALL", "QB", "RB", "WR", "TE"];
+const savedView = (() => {
+  try { return Object(JSON.parse(localStorage.getItem(LS_VIEW))); } catch { return {}; }
+})();
+const savedFilter = f => POS_FILTERS.includes(f) ? f : "ALL";
 
 let state = {
   workspace: (() => {
@@ -1622,7 +1634,7 @@ let state = {
   picks: [],          // {year, round, person, player, result, color, pos}
   years: [],
   people: [],
-  view: "overview",
+  view: null,          // setWorkspace picks the saved or default tab
   selectedYear: null,
   selectedPerson: null,
   lastUpdated: null,
@@ -1643,8 +1655,9 @@ let state = {
   seasonProj: null,            // per-week projected points (playoff odds)
   seasonProjLoading: false,
   seasonProjError: null,
-  waiversFilter: "ALL",        // "ALL" | "QB" | "RB" | "WR" | "TE"
-  allPlayersFilter: "ALL",     // position filter on the All Players tab
+  waiversFilter: savedFilter(savedView.waivers),        // one of POS_FILTERS
+  allPlayersFilter: savedFilter(savedView.allPlayers),  // position filter on the All Players tab
+  tradesTeam: savedView.tradesTeam,                     // team filter on Trades (renderTrades checks it still exists)
   leaderboardRound: null,
   statsRound: null,
   statsInsightDrafter: null,
@@ -1825,6 +1838,37 @@ function openModal(title, contentNode) {
   const overlay = el("div", { class: "modal-overlay", onclick: e => { if (e.target === overlay) close(); } }, box);
   document.addEventListener("keydown", onKey);
   document.body.appendChild(overlay);
+  return close;
+}
+
+function showUndo(what, undo) {
+  document.querySelector(".undo-bar")?.remove();
+  const bar = el("div", { class: "undo-bar", role: "status" }, el("span", {}, what),
+    el("button", { class: "lp-btn lp-btn-link", type: "button", onclick: () => { bar.remove(); undo(); } }, "Undo"));
+  document.body.appendChild(bar);
+  setTimeout(() => bar.remove(), 5000);
+}
+
+// ---------- Search ----------
+// Ignores case, accents, punctuation and word order; a hyphen matches a space or nothing
+// ("jamarr chase", "smith njigba" and "amonra" all hit).
+function findText(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[-–—/]/g, " ").replace(/[^a-z0-9\s]/g, "");
+}
+function findMatches(text, query) {
+  const hay = findText(text) + " " + findText(text.replace(/-/g, ""));
+  return findText(query).split(/\s+/).every(w => hay.includes(w));
+}
+
+// Search field with a clear button. onInput(value) redraws only the list, so the field is never rebuilt while typing.
+function searchBox(id, placeholder, value, onInput) {
+  const input = el("input", { class: "tc-search", id, type: "search", placeholder, "aria-label": placeholder.replace("…", ""),
+    autocomplete: "off", autocorrect: "off", spellcheck: "false", value: value || "" });
+  const clear = el("button", { class: "search-clear", type: "button", "aria-label": "Clear search" }, "×");
+  clear.hidden = !input.value;
+  input.addEventListener("input", () => { clear.hidden = !input.value; onInput(input.value); });
+  clear.addEventListener("click", () => { input.value = ""; clear.hidden = true; onInput(""); input.focus(); });
+  return el("div", { class: "search-box" }, input, clear);
 }
 
 function customSelect(options, currentValue, onChange) {
@@ -2886,6 +2930,19 @@ function tcSuggest(pool, chosen, otherTotal) {
    state.trade = { teams: [user_id…], recv: { user_id: Set(asset id) }, q: { user_id: search }, finder }
    Encoded in the URL as #trade=<uid>~<id,id>|<uid>~<id>… so a deal can be texted around. */
 function tcBlankTrade() { return { teams: [], recv: {}, q: {}, finder: null, finderOpen: false }; }
+function tcPieces(t) { return t.teams.reduce((n, u) => n + (t.recv[u] ? t.recv[u].size : 0), 0); }
+function tcCopy(t) {
+  const recv = {};
+  Object.keys(t.recv).forEach(u => { recv[u] = new Set(t.recv[u]); });
+  return { ...t, teams: t.teams.slice(), recv, q: { ...t.q } };
+}
+// Runs a change that throws away the trade on screen, then offers 5 seconds of Undo (nothing to offer if it was empty).
+function tcReplace(what, change) {
+  const before = tcCopy(state.trade);
+  change();
+  render();
+  if (tcPieces(before) || before.finderOpen) showUndo(what, () => { state.trade = before; render(); });
+}
 function tcEncode(t) {
   if (!t.teams.length) return "";
   return "trade=" + t.teams.map(u => u + "~" + [...(t.recv[u] || [])].join(",")).join("|");
@@ -2909,7 +2966,7 @@ function tcSyncHash(t) {
   const any = t.teams.some(u => t.recv[u] && t.recv[u].size);
   const want = any ? "#" + tcEncode(t) : "";
   if (location.hash !== want) {
-    try { history.replaceState(null, "", want || location.pathname + location.search); } catch {}
+    try { history.replaceState(history.state, "", want || location.pathname + location.search); } catch {}
   }
 }
 // Called once at boot: a #trade= link opens straight into the calculator.
@@ -2917,8 +2974,10 @@ function tcApplyHash() {
   const t = tcDecode(location.hash);
   if (!t) return;
   state.trade = t;
+  if (history.state && history.state.ownTab) return;   // a reload, not a fresh link: saveView kept the tab
   state.workspace = "team";
   state.view = "trade";
+  state.autoTab = false;
 }
 
 async function loadValuesHist() {
@@ -3066,10 +3125,12 @@ function renderTradeAnalyzer() {
     const taken = t.teams.filter((_, i) => i !== idx);
     const opts = users.filter(u => !taken.includes(u.user_id)).map(u => ({ value: u.user_id, label: label(u.user_id) }));
     return customSelect(opts, t.teams[idx], v => {
-      const old = t.teams[idx];
-      t.teams[idx] = v;
-      delete t.recv[old]; t.recv[v] = new Set(); t.q[v] = "";
-      t.finder = null; render();
+      tcReplace("Team changed", () => {
+        const old = t.teams[idx];
+        t.teams[idx] = v;
+        delete t.recv[old]; t.recv[v] = new Set(); t.q[v] = "";
+        t.finder = null;
+      });
     });
   };
   controls.appendChild(el("span", { class: "ta-label" }, "Your team"));
@@ -3079,7 +3140,7 @@ function renderTradeAnalyzer() {
   for (let i = 2; i < t.teams.length; i++) {
     const wrap = el("span", { class: "tc-extra-team" }, teamSelect(i));
     const x = el("button", { class: "tc-x", type: "button", title: "Remove this team" }, "×");
-    x.addEventListener("click", () => { const uid = t.teams[i]; t.teams.splice(i, 1); delete t.recv[uid]; render(); });
+    x.addEventListener("click", () => tcReplace("Team removed", () => { const uid = t.teams[i]; t.teams.splice(i, 1); delete t.recv[uid]; }));
     wrap.appendChild(x);
     controls.appendChild(wrap);
   }
@@ -3095,7 +3156,6 @@ function renderTradeAnalyzer() {
   const find = el("button", { class: "lp-btn lp-btn-ghost", type: "button", title: "Search every roster for fair deals that improve your lineup" }, t.finderOpen ? "Hide finder" : "🔎 Find trades");
   find.addEventListener("click", () => {
     t.finderOpen = !t.finderOpen;
-    if (t.finderOpen && !t.finder) t.finder = tcFindTrades(M, me);
     render();
   });
   actions.appendChild(find);
@@ -3109,14 +3169,25 @@ function renderTradeAnalyzer() {
     });
     actions.appendChild(share);
     const clear = el("button", { class: "lp-btn lp-btn-ghost", type: "button", title: "Clear trade" }, "🗑 Clear");
-    clear.addEventListener("click", () => { t.teams.forEach(u => t.recv[u].clear()); render(); });
+    const wipe = () => tcReplace("Trade cleared", () => t.teams.forEach(u => t.recv[u].clear()));
+    clear.addEventListener("click", () => {
+      const n = tcPieces(t);
+      if (n < 3) { wipe(); return; }
+      const keep = el("button", { class: "lp-btn lp-btn-primary", type: "button", onclick: () => close() }, "Keep it");
+      const close = openModal("Clear all " + n + " pieces?", el("div", { class: "action-row", style: "margin: 8px 0 0" }, keep,
+        el("button", { class: "lp-btn lp-btn-ghost", type: "button", onclick: () => { close(); wipe(); } }, "Clear trade")));
+      keep.focus();
+    });
     actions.appendChild(clear);
   }
   controls.appendChild(actions);
   main.appendChild(controls);
 
   // ---------- Trade finder ----------
-  if (t.finderOpen) main.appendChild(tcFinderCard(M, t, label));
+  if (t.finderOpen) {
+    if (!t.finder) t.finder = tcFindTrades(M, me);   // first open, or your team changed while it was open
+    main.appendChild(tcFinderCard(M, t, label));
+  }
 
   // ---------- Verdict + balance ----------
   const top = el("div", { class: "card tc-top" });
@@ -3213,6 +3284,16 @@ function renderTradeAnalyzer() {
       : (state.flockLiveLoading ? "Flock rankings loading — KTC-only values for now. " : "Flock unavailable — KTC-only values. ")) +
     "Side totals count each side's best piece in full and the 2nd, 3rd… at 90%, 81%… so depth doesn't beat a star. " +
     "Verdict bands follow Flock: under 8.5% gap is fair, 17% wins, 42.5% is a robbery. Arrows are the KTC value change over the last ~4 weekly snapshots."));
+
+  // ---------- Phone: the verdict stays on screen while you build ----------
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (anyChosen) main.appendChild(el("button", { class: "tc-mini", type: "button", title: "Back to the verdict", onclick: () => {
+    const y = top.getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 8;
+    window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+  } },
+    el("b", {}, !both ? "Add pieces to every side" : multi ? label(me) + ": " + tcWord(userValue, oppValue) : tcVerdict(userValue, oppValue)),
+    both ? el("span", {}, Math.round(tcGapPct(userValue, oppValue)) + "% gap") : null,
+    el("span", { "aria-hidden": "true" }, "↑")));
 }
 
 // One team's column: what it receives as rows, a total, a search box and the
@@ -3249,35 +3330,45 @@ function tcPanel(title, uid, label, pool, side, suggestIds, multi, M) {
     card.appendChild(el("div", { class: "tc-gives" }, "Gives away: " + side.gives.map(a => tcShort(a.name)).join(", ") + " (" + tcFmt(side.givesAdj) + ")"));
   }
   const inputId = "tc-search-" + uid;
-  const search = el("input", { class: "tc-search", id: inputId, type: "search", placeholder: multi ? "Search the other teams…" : "Search…", autocomplete: "off", value: t.q[uid] || "" });
-  search.addEventListener("input", () => {
-    t.q[uid] = search.value;
-    const pos = search.selectionStart;
-    render();
-    const again = document.getElementById(inputId);
-    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) { /* type=search on some browsers */ } }
-  });
-  card.appendChild(search);
-  const q = (t.q[uid] || "").trim().toLowerCase();
+  card.appendChild(searchBox(inputId, multi ? "Search the other teams…" : "Search…", t.q[uid], v => {
+    t.q[uid] = v;
+    fillGrid();
+    grid.scrollTop = 0;
+  }));
   const takenAnywhere = new Set(t.teams.flatMap(o => [...t.recv[o]]));
   const suggestSet = new Set(suggestIds);
-  const shown = pool.filter(a => !takenAnywhere.has(a.id))
-    .filter(a => !q || a.name.toLowerCase().includes(q) || (a.position || "").toLowerCase() === q || (multi && label(M.ownerOf[a.id]).toLowerCase().includes(q)))
+  const free = pool.filter(a => !takenAnywhere.has(a.id))
     .sort((a, b) => (suggestSet.has(b.id) - suggestSet.has(a.id)) || (b.value - a.value));
-  const grid = el("div", { class: "tc-grid" });
-  if (!shown.length) grid.appendChild(el("div", { class: "empty" }, q ? "No matches." : "Nothing left to add."));
-  shown.forEach(a => {
-    const isS = suggestSet.has(a.id);
-    const c = el("button", { class: "tc-card" + (isS ? " suggest" : ""), type: "button", title: a.name + " · " + tcFmt(a.value) + (multi ? " · " + label(M.ownerOf[a.id]) : "") },
-      isS ? el("span", { class: "tc-badge" }, "Balance") : null,
-      multi ? el("span", { class: "tc-owner" }, tcInitials(label(M.ownerOf[a.id]))) : null,
-      tcAvatar(a, true),
-      el("span", { class: "pos-chip " + (a.kind === "pick" ? "pos-other" : positionClass(a.position)) }, a.kind === "pick" ? "PK" : a.position),
-      el("span", { class: "tc-card-name" }, tcShort(a.name)),
-      el("span", { class: "tc-card-val" }, tcFmt(a.value), tcTrendChip(a.trend, true)));
-    c.addEventListener("click", () => { t.recv[uid].add(a.id); render(); });
-    grid.appendChild(c);
-  });
+  // The id names the deal's teams, so render() keeps the list's scroll only while it lists the same teams.
+  const grid = el("div", { class: "tc-grid", id: "tc-list-" + [uid, ...t.teams].join("-") });
+  const fillGrid = () => {
+    const q = t.q[uid] || "";
+    const shown = free.filter(a => findMatches(a.name + (multi ? " " + label(M.ownerOf[a.id]) : ""), q)
+      || (a.position || "").toLowerCase() === q.trim().toLowerCase());
+    grid.innerHTML = "";
+    if (!shown.length) grid.appendChild(el("div", { class: "empty" }, q ? "No matches." : "Nothing left to add."));
+    shown.forEach((a, i) => {
+      const isS = suggestSet.has(a.id);
+      const c = el("button", { class: "tc-card" + (isS ? " suggest" : ""), type: "button", title: a.name + " · " + tcFmt(a.value) + (multi ? " · " + label(M.ownerOf[a.id]) : "") },
+        isS ? el("span", { class: "tc-badge" }, "Balance") : null,
+        multi ? el("span", { class: "tc-owner" }, tcInitials(label(M.ownerOf[a.id]))) : null,
+        tcAvatar(a, true),
+        el("span", { class: "pos-chip " + (a.kind === "pick" ? "pos-other" : positionClass(a.position)) }, a.kind === "pick" ? "PK" : a.position),
+        el("span", { class: "tc-card-name" }, tcShort(a.name)),
+        el("span", { class: "tc-card-val" }, tcFmt(a.value), tcTrendChip(a.trend, true)));
+      c.addEventListener("click", () => {
+        const y = grid.getBoundingClientRect().top, focused = document.activeElement === c;
+        t.recv[uid].add(a.id);
+        render();
+        const now = document.getElementById(grid.id);
+        // Phones: the new row above pushes the list down, so follow it (the bottom bar still shows the verdict).
+        if (matchMedia("(max-width: 800px)").matches) window.scrollBy(0, now.getBoundingClientRect().top - y);
+        if (focused) (now.children[i] || now.lastElementChild).focus({ preventScroll: true });
+      });
+      grid.appendChild(c);
+    });
+  };
+  fillGrid();
   card.appendChild(grid);
   return card;
 }
@@ -3304,11 +3395,12 @@ function tcFinderCard(M, t, label) {
           el("span", { class: d.theirGain < 0 ? "delta-neg" : d.theirGain > 0 ? "delta-pos" : "" }, "theirs " + (d.theirGain >= 0 ? "+" : "") + d.theirGain))),
       el("span", { class: "tc-deal-load" }, "Load ›"));
     row.addEventListener("click", () => {
-      t.teams = [me, d.partnerUid];
-      t.recv = { [me]: new Set(d.get.map(a => a.id)), [d.partnerUid]: new Set(d.give.map(a => a.id)) };
-      t.q = { [me]: "", [d.partnerUid]: "" };
-      t.finderOpen = false;
-      render();
+      tcReplace("Trade loaded", () => {
+        t.teams = [me, d.partnerUid];
+        t.recv = { [me]: new Set(d.get.map(a => a.id)), [d.partnerUid]: new Set(d.give.map(a => a.id)) };
+        t.q = { [me]: "", [d.partnerUid]: "" };
+        t.finderOpen = false;
+      });
       window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
     list.appendChild(row);
@@ -4206,12 +4298,11 @@ function renderPlayerRow(player, opts) {
   }
   const block = el("div", { class: "player-block" });
   const nameLine = el("div", { class: "player-name-line" },
-    el("span", { class: "player-name" }, player.name),
-    el("span", { class: "pos-chip " + positionClass(player.position) }, player.position),
-  );
-  if (player.injury) nameLine.appendChild(el("span", { class: "injury-chip" }, player.injury));
+    el("span", { class: "player-name" }, player.name));
   block.appendChild(nameLine);
-  const metaLine = el("div", { class: "player-meta-line" });
+  const metaLine = el("div", { class: "player-meta-line" },
+    el("span", { class: "pos-chip " + positionClass(player.position) }, player.position),
+    player.injury ? el("span", { class: "injury-chip" }, player.injury) : null);
   const metaParts = [];
   if (player.team) metaParts.push(player.team);
   if (player.opponent) metaParts.push("vs " + player.opponent);
@@ -4540,7 +4631,7 @@ function renderWaivers() {
   ));
   const filterRow = el("div", { class: "action-row" });
   const posFilter = el("div", { class: "pos-filter" });
-  ["ALL", "QB", "RB", "WR", "TE"].forEach(p => {
+  POS_FILTERS.forEach(p => {
     const btn = el("button", { class: state.waiversFilter === p ? "active" : "" }, p === "ALL" ? "All" : p);
     btn.addEventListener("click", () => {
       state.waiversFilter = p;
@@ -4663,12 +4754,13 @@ function renderAllPlayers() {
   // Header card with filter pills
   const headerCard = el("div", { class: "card" });
   headerCard.appendChild(el("h2", {}, "All Players — KTC Superflex"));
-  headerCard.appendChild(el("div", { class: "pct", style: "margin-bottom:10px" },
-    `${filtered.length} players, ordered by current KTC dynasty value. Tier assigned from value × age band` +
+  const count = el("span", {});
+  headerCard.appendChild(el("div", { class: "pct", style: "margin-bottom:10px" }, count,
+    ` players, ordered by current KTC dynasty value. Tier assigned from value × age band` +
     ` (top-12 weekly projection rescues players past the age cliff). Rostered players show their manager.`));
   const filterRow = el("div", { class: "action-row" });
   const posFilter = el("div", { class: "pos-filter" });
-  ["ALL", "QB", "RB", "WR", "TE"].forEach(p => {
+  POS_FILTERS.forEach(p => {
     const btn = el("button", { class: filter === p ? "active" : "" }, p === "ALL" ? "All" : p);
     btn.addEventListener("click", () => {
       state.allPlayersFilter = p;
@@ -4678,31 +4770,41 @@ function renderAllPlayers() {
   });
   filterRow.appendChild(posFilter);
   headerCard.appendChild(filterRow);
+  headerCard.appendChild(searchBox("player-search", "Search player, NFL team or manager…", state.allPlayersQuery, v => { state.allPlayersQuery = v; fillList(); }));
   main.appendChild(headerCard);
   main.appendChild(buildTierLegendCard());
 
-  // Player list
+  // Player list. idx comes from the unsearched list, so a search keeps each player's rank.
   const listCard = el("div", { class: "card" });
-  filtered.forEach((p, idx) => {
-    const nameLine = el("div", { class: "name-line" },
-      el("span", { class: "pct", style: "min-width: 30px; font-variant-numeric: tabular-nums" }, String(idx + 1)),
-      el("span", { class: "player-name" }, p.name),
-      el("span", { class: "pos-chip " + positionClass(p.position) }, p.position),
-    );
-    if (p.team) nameLine.appendChild(el("span", { class: "pct" }, p.team));
-    if (p.age != null) nameLine.appendChild(el("span", { class: "pct" }, "age " + p.age));
-    nameLine.appendChild(el("span", { class: "auto-grade-chip " + p.tier.chip }, p.tier.label));
-    const metaBits = [];
-    if (p.owner) metaBits.push(p.owner);
-    metaBits.push(p.value.toLocaleString());
-    listCard.appendChild(el("div", { class: "roster-row" },
-      nameLine,
-      el("div", { class: "meta" }, metaBits.join("  ·  ")),
-    ));
-  });
-  if (!filtered.length) {
-    listCard.appendChild(el("div", { class: "empty" }, "No players match this filter."));
-  }
+  const fillList = () => {
+    const q = state.allPlayersQuery || "";
+    let shown = 0;
+    listCard.innerHTML = "";
+    filtered.forEach((p, idx) => {
+      if (!findMatches([p.name, p.team, p.owner].filter(Boolean).join(" "), q)) return;
+      shown++;
+      const nameLine = el("div", { class: "name-line" },
+        el("span", { class: "pct", style: "min-width: 30px; font-variant-numeric: tabular-nums" }, String(idx + 1)),
+        el("span", { class: "player-name" }, p.name),
+        el("span", { class: "pos-chip " + positionClass(p.position) }, p.position),
+      );
+      if (p.team) nameLine.appendChild(el("span", { class: "pct" }, p.team));
+      if (p.age != null) nameLine.appendChild(el("span", { class: "pct" }, "age " + p.age));
+      nameLine.appendChild(el("span", { class: "auto-grade-chip " + p.tier.chip }, p.tier.label));
+      const metaBits = [];
+      if (p.owner) metaBits.push(p.owner);
+      metaBits.push(p.value.toLocaleString());
+      listCard.appendChild(el("div", { class: "roster-row" },
+        nameLine,
+        el("div", { class: "meta" }, metaBits.join("  ·  ")),
+      ));
+    });
+    if (!shown) {
+      listCard.appendChild(el("div", { class: "empty" }, q.trim() ? "No players match “" + q.trim() + "”." : "No players match this filter."));
+    }
+    count.textContent = (shown < filtered.length ? shown + " of " : "") + filtered.length;
+  };
+  fillList();
   main.appendChild(listCard);
 }
 
@@ -5589,6 +5691,7 @@ async function loadSleeper(force = false) {
     const data = await res.json();
     if (data.error) throw new Error(data.error);
     state.sleeper = data;
+    if (state.autoTab && state.workspace === "team" && draftIsLive()) { state.view = "liveDraft"; rebuildTabsNav(); }
     // Surface the league's own name in the header when browsing another league.
     if (!IS_DEFAULT_LEAGUE && data.seasons.length) {
       const name = data.seasons[data.seasons.length - 1].league_name;
@@ -6552,6 +6655,7 @@ function renderInsights() {
   }
 }
 
+const TRADES_PAGE = 20;
 function renderTrades() {
   const main = document.getElementById("main");
   main.innerHTML = "";
@@ -6623,7 +6727,8 @@ function renderTrades() {
   const teamNames = latest.rosters
     .map(r => canonicalOwnerName(userDisplay(rosterToOwner(latest, r.roster_id))))
     .sort((a, b) => a.localeCompare(b));
-  if (!state.tradesTeam) state.tradesTeam = "__all__";
+  // A saved team can be gone; one that left the league still has its old trades.
+  if (!teamNames.includes(state.tradesTeam) && !all.some(t => t.names.includes(state.tradesTeam))) state.tradesTeam = "__all__";
   // A pair filter (set by clicking a Trade Partners cell) shows only trades
   // between those two managers and takes precedence over the single-team filter.
   const pair = Array.isArray(state.tradesPair) && state.tradesPair.length === 2 ? state.tradesPair : null;
@@ -6655,18 +6760,39 @@ function renderTrades() {
     main.appendChild(back);
   }
 
-  main.appendChild(el("div", { class: "section-header" },
-    headerTitle,
-    el("span", { class: "section-sub" },
-      filtered.length + " trade" + (filtered.length === 1 ? "" : "s") + " — why each side did it and whether it helped")));
+  main.appendChild(searchBox("trade-search", "Search player or manager…", state.tradesQuery, v => { state.tradesQuery = v; fillTrades(); }));
+  const count = el("span", { class: "section-sub" });
+  main.appendChild(el("div", { class: "section-header" }, headerTitle, count));
+  main.appendChild(el("p", { class: "pct", style: "margin:0 0 12px" },
+    "The gap is what the other side would add to make it fair, so it can differ from the totals."));
 
-  if (!filtered.length) {
-    main.appendChild(el("div", { class: "card" }, el("div", { class: "empty" }, "No trades found.")));
-    return;
-  }
   const card = el("div", { class: "card" });
-  filtered.forEach(item => card.appendChild(buildFeedbackBlock(item, players, seasons, typeAt)));
+  const more = el("button", { class: "action-btn show-more", type: "button" });
+  let matches = [], shown = 0;
+  const showMore = () => {
+    matches.slice(shown, shown + TRADES_PAGE).forEach(item => card.appendChild(buildFeedbackBlock(item, players, seasons, typeAt)));
+    shown = Math.min(shown + TRADES_PAGE, matches.length);
+    state.tradesShown = shown;
+    more.hidden = shown === matches.length;
+    more.textContent = "Show " + Math.min(TRADES_PAGE, matches.length - shown) + " more";
+  };
+  const fillTrades = () => {
+    const q = state.tradesQuery || "";
+    matches = filtered.filter(({ trade, names }) =>
+      findMatches([...names, ...Object.keys(trade.adds || {}).map(pid => (players[pid] || {}).name)].filter(Boolean).join(" "), q));
+    count.textContent = (matches.length < all.length ? matches.length + " of " : "") + all.length + " trades — why each side did it and whether it helped";
+    card.innerHTML = "";
+    shown = 0;
+    if (!matches.length) card.appendChild(el("div", { class: "empty" }, q.trim() ? "No trades match “" + q.trim() + "”." : "No trades found."));
+    showMore();
+  };
+  more.addEventListener("click", showMore);
+  const keepShown = state.tradesShownFor === headerTitle ? state.tradesShown : 0;   // a redraw of the same list keeps its length
+  state.tradesShownFor = headerTitle;
+  fillTrades();
+  while (shown < keepShown && shown < matches.length) showMore();
   main.appendChild(card);
+  main.appendChild(more);
   main.appendChild(el("div", { class: "pct", style: "margin-top:8px" },
     "Contender / Middler / Reloader reflects how that team finished the season of the trade (their current window for the latest season)."));
   const cur = ktcLiveEmpty() ? currentKtcPrices() : null;
@@ -6789,7 +6915,7 @@ function buildFeedbackBlock(item, players, seasons, typeAt) {
     header.appendChild(el("span", {
       class: "trade-value-tag " + (sw > 0 ? "delta-pos" : sw < 0 ? "delta-neg" : ""),
       title: "Net KTC value (consolidation-adjusted, " + ev0.snapshot + ")",
-    }, perspName + " " + (sw >= 0 ? "+" : "−") + Math.abs(sw).toLocaleString() + " KTC"));
+    }, sw ? perspName + (sw > 0 ? " ahead" : " behind") + " · " + Math.abs(sw).toLocaleString() + " to even it" : "Even"));
   }
   block.appendChild(header);
 
@@ -8064,6 +8190,34 @@ function findUserIdByCanonicalName(name) {
   return null;
 }
 
+function isTab(ws, view) { return (WORKSPACE_TABS[ws] || []).some(t => t.view === view); }
+function draftIsLive() {
+  const latest = state.sleeper && state.sleeper.seasons[state.sleeper.seasons.length - 1];
+  return !!latest && (latest.drafts || []).some(d => d.status === "drafting" || d.status === "paused");
+}
+function defaultTab(ws) { return ws !== "team" ? "overview" : draftIsLive() ? "liveDraft" : "teams"; }
+
+// Called after every render, so any way of changing tab or filter is remembered. A tab nobody picked
+// (state.autoTab) isn't saved: the default can still switch to a live draft next time.
+function saveView() {
+  if (!state.autoTab && isTab(state.workspace, state.view)) savedView.tabs = { ...savedView.tabs, [state.workspace]: state.view };
+  savedView.waivers = state.waiversFilter;
+  savedView.allPlayers = state.allPlayersFilter;
+  savedView.tradesTeam = state.tradesTeam;
+  try {
+    localStorage.setItem(LS_VIEW, JSON.stringify(savedView));
+    // The address keeps a built trade on every tab; this mark tells a reload apart from opening a trade link.
+    if (!(history.state && history.state.ownTab)) history.replaceState({ ownTab: true }, "");
+  } catch {}
+}
+
+// Tab row fades on the side where more tabs hide (phones).
+function fadeTabs() {
+  const nav = document.getElementById("tabsNav");
+  nav.style.setProperty("--fade-l", nav.scrollLeft > 2 ? "56px" : "0px");
+  nav.style.setProperty("--fade-r", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2 ? "56px" : "0px");
+}
+
 function rebuildTabsNav() {
   const nav = document.getElementById("tabsNav");
   if (!nav) return;
@@ -8077,6 +8231,7 @@ function rebuildTabsNav() {
     }, t.label);
     btn.addEventListener("click", () => {
       state.view = t.view;
+      state.autoTab = false;
       rebuildTabsNav();
       // the rebuild replaced the clicked button; keep keyboard focus on the tab row
       nav.querySelector(`[data-view="${t.view}"]`)?.focus();
@@ -8084,6 +8239,9 @@ function rebuildTabsNav() {
     });
     nav.appendChild(btn);
   });
+  const on = nav.querySelector(".active");
+  if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  fadeTabs();
 }
 
 function setWorkspace(ws) {
@@ -8091,11 +8249,11 @@ function setWorkspace(ws) {
   try { localStorage.setItem(LS_WORKSPACE, ws); } catch {}
   document.querySelectorAll(".ws-btn").forEach(b => { b.classList.toggle("active", b.dataset.ws === ws); b.setAttribute("aria-pressed", String(b.dataset.ws === ws)); });
 
-  // Snap state.view to a tab that exists in the new workspace.
-  const tabs = WORKSPACE_TABS[ws] || [];
-  const validViews = new Set(tabs.map(t => t.view));
-  if (!validViews.has(state.view)) {
-    state.view = tabs.length ? tabs[0].view : null;
+  // Snap state.view to a tab that exists in the new workspace: the last one used here, else the default.
+  if (!isTab(ws, state.view)) {
+    const last = (savedView.tabs || {})[ws];
+    state.autoTab = !isTab(ws, last);
+    state.view = state.autoTab ? defaultTab(ws) : last;
   }
 
   // Live-draft polling only runs while the Live Draft tab is open.
@@ -8772,7 +8930,33 @@ function setActiveTab(view) {
   rebuildTabsNav();
 }
 
+// Rebuilds the current view, keeping list scroll, focus and cursor where they were.
 function render() {
+  const main = document.getElementById("main");
+  const lists = [...main.querySelectorAll(".tc-grid")].map(n => [n.id, n.scrollTop]);
+  const f = document.activeElement, focusId = main.contains(f) && f.id;
+  const sel = focusId && f.selectionStart != null ? [f.selectionStart, f.selectionEnd] : null;
+  renderView();
+  lists.forEach(([id, y]) => { const n = document.getElementById(id); if (n) n.scrollTop = y; });
+  const again = focusId && document.getElementById(focusId);
+  if (again && again !== document.activeElement) {
+    again.focus({ preventScroll: true });
+    if (sel) again.setSelectionRange(...sel);
+  }
+  saveView();
+}
+
+// Background refresh: redraw once nobody has typed for 1.5 s.
+let lastTyped = 0, idleTimer = null;
+document.addEventListener("input", () => { lastTyped = Date.now(); });
+function renderWhenIdle() {
+  clearTimeout(idleTimer);
+  const wait = lastTyped + 1500 - Date.now();
+  if (wait > 0) idleTimer = setTimeout(renderWhenIdle, wait);
+  else render();
+}
+
+function renderView() {
   // Live draft polling toggles with the tab.
   if (state.workspace === "team" && state.view === "liveDraft") {
     if (!state.draft.data && !state.draft.loading) loadDraftLive();
@@ -8989,10 +9173,11 @@ async function loadData() {
     ensureSleeperLoaded();
     ensureKtcDynastyLoaded();
     ensureTradeHistoryLoaded();
+    const before = JSON.stringify(state.picks);
     buildAutoPicks();
     state.lastUpdated = new Date();
     setStatus("ok", "Updated " + state.lastUpdated.toLocaleTimeString());
-    render();
+    if (JSON.stringify(state.picks) !== before) renderWhenIdle();
     return;
   }
   setStatus("loading", "Refreshing…");
@@ -9006,6 +9191,7 @@ async function loadData() {
     const data = await res.json();
     if (!data.rows) throw new Error("malformed response");
     const picks = extractPicks(data.rows);
+    const changed = JSON.stringify(picks) !== JSON.stringify(state.picks);
     state.picks = picks;
     state.years = uniqueSorted(picks.map(p => p.year));
     state.people = uniqueSorted(picks.map(p => p.person))
@@ -9016,7 +9202,7 @@ async function loadData() {
       });
     state.lastUpdated = new Date();
     setStatus("ok", "Updated " + state.lastUpdated.toLocaleTimeString());
-    render();
+    if (changed) renderWhenIdle();
   } catch (e) {
     console.error(e);
     setStatus("error", "Failed: " + e.message);
@@ -9114,6 +9300,9 @@ function openLeaguePage() {
 }
 
 document.getElementById("leagueBtn").addEventListener("click", openLeaguePage);
+
+document.getElementById("tabsNav").addEventListener("scroll", fadeTabs, { passive: true });
+window.addEventListener("resize", fadeTabs);
 
 // Initial bootstrap
 tcApplyHash();   // a #trade= link opens straight into the calculator
